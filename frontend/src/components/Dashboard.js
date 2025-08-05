@@ -160,11 +160,11 @@ const Dashboard = () => {
       {/* Main Content */}
       <div className="px-4 py-6">
         
-        {/* Circular Progress Indicators */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
+        {/* Circular Progress Indicators - Horizontally aligned */}
+        <div className="flex justify-center items-center gap-8 mb-6 overflow-x-auto px-4">
           
           {/* Driven */}
-          <div className="text-center">
+          <div className="text-center flex-shrink-0">
             <div className="mb-2">
               <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -175,28 +175,28 @@ const Dashboard = () => {
               <h3 className="text-lg font-semibold text-white">Driven</h3>
             </div>
             
-            <CircularProgress percentage={drivenPercentage} size={180}>
+            <CircularProgress percentage={drivenPercentage} size={160} color="green">
               <div className="text-center">
-                <div className="text-3xl font-bold text-white">11 h</div>
+                <div className="text-2xl font-bold text-white">11 h</div>
               </div>
             </CircularProgress>
             
-            <div className="mt-4 space-y-1">
+            <div className="mt-3 space-y-1">
               <div className="flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
-                <span className="text-green-400">{formatTime(statusData.remaining_drive_time)}</span>
+                <div className="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+                <span className="text-green-400 text-sm">{formatTime(statusData.remaining_drive_time)}</span>
               </div>
               <div className="flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-600 rounded-full mr-2"></div>
-                <span className="text-green-400">{formatTime(statusData.driving_time_today)}</span>
+                <div className="w-2 h-2 bg-green-600 rounded-full mr-2"></div>
+                <span className="text-green-400 text-sm">{formatTime(statusData.driving_time_today)}</span>
               </div>
             </div>
           </div>
 
           {/* On-Duty */}
-          <div className="text-center">
+          <div className="text-center flex-shrink-0">
             <div className="mb-2">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-2">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
                 </svg>
@@ -204,28 +204,28 @@ const Dashboard = () => {
               <h3 className="text-lg font-semibold text-white">On-Duty</h3>
             </div>
             
-            <CircularProgress percentage={onDutyPercentage} size={180}>
+            <CircularProgress percentage={onDutyPercentage} size={160} color="yellow">
               <div className="text-center">
-                <div className="text-3xl font-bold text-white">14 h</div>
+                <div className="text-2xl font-bold text-white">14 h</div>
               </div>
             </CircularProgress>
             
-            <div className="mt-4 space-y-1">
+            <div className="mt-3 space-y-1">
               <div className="flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
-                <span className="text-green-400">{formatTime(statusData.on_duty_time_today)}</span>
+                <div className="w-2 h-2 bg-yellow-400 rounded-full mr-2"></div>
+                <span className="text-yellow-400 text-sm">{formatTime(statusData.on_duty_time_today)}</span>
               </div>
               <div className="flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-600 rounded-full mr-2"></div>
-                <span className="text-green-400">{formatTime(statusData.remaining_on_duty_time)}</span>
+                <div className="w-2 h-2 bg-yellow-600 rounded-full mr-2"></div>
+                <span className="text-yellow-400 text-sm">{formatTime(statusData.remaining_on_duty_time)}</span>
               </div>
             </div>
           </div>
 
           {/* 70 Hour/8 */}
-          <div className="text-center">
+          <div className="text-center flex-shrink-0">
             <div className="mb-2">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd"/>
                 </svg>
@@ -233,20 +233,20 @@ const Dashboard = () => {
               <h3 className="text-lg font-semibold text-white">70 hora/8</h3>
             </div>
             
-            <CircularProgress percentage={weeklyPercentage} size={180}>
+            <CircularProgress percentage={weeklyPercentage} size={160} color="red">
               <div className="text-center">
-                <div className="text-3xl font-bold text-white">70 h</div>
+                <div className="text-2xl font-bold text-white">70 h</div>
               </div>
             </CircularProgress>
             
-            <div className="mt-4 space-y-1">
+            <div className="mt-3 space-y-1">
               <div className="flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
-                <span className="text-green-400">{formatTime(statusData.total_week_hours)}</span>
+                <div className="w-2 h-2 bg-red-400 rounded-full mr-2"></div>
+                <span className="text-red-400 text-sm">{formatTime(statusData.total_week_hours)}</span>
               </div>
               <div className="flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-600 rounded-full mr-2"></div>
-                <span className="text-green-400">{formatTime(statusData.remaining_week_hours)}</span>
+                <div className="w-2 h-2 bg-red-600 rounded-full mr-2"></div>
+                <span className="text-red-400 text-sm">{formatTime(statusData.remaining_week_hours)}</span>
               </div>
             </div>
           </div>
