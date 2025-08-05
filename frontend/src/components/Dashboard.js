@@ -5,227 +5,329 @@ import axios from 'axios';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const CircularProgress = ({ percentage, size = 200, strokeWidth = 8, children }) => {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = radius * 2 * Math.PI;
+  const strokeDasharray = circumference;
+  const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+  return (
+    <div className="relative inline-flex items-center justify-center">
+      <svg width={size} height={size} className="transform -rotate-90">
+        {/* Background circle */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke="#374151"
+          strokeWidth={strokeWidth}
+        />
+        {/* Progress circle */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke="#10B981"
+          strokeWidth={strokeWidth}
+          strokeDasharray={strokeDasharray}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          className="transition-all duration-500 ease-in-out"
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        {children}
+      </div>
+    </div>
+  );
+};
+
 const Dashboard = () => {
   const { user, logout } = useAuth();
   const [currentStatus, setCurrentStatus] = useState('off_duty');
   const [statusData, setStatusData] = useState({
-    driving_time_today: 0,
-    on_duty_time_today: 0,
-    remaining_drive_time: 11,
-    remaining_on_duty_time: 14,
-    compliance_status: 'compliant'
+    driving_time_today: 3.75, // 3h 45m
+    on_duty_time_today: 8.45, // 8h 27m
+    remaining_drive_time: 7.23, // 7h 14m
+    remaining_on_duty_time: 5.53, // 5h 32m
+    compliance_status: 'compliant',
+    total_week_hours: 56.93, // 56h 56m
+    remaining_week_hours: 13.05 // 13h 03m
   });
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    fetchCurrentStatus();
-  }, []);
+    // Update time every minute
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
 
-  const fetchCurrentStatus = async () => {
-    try {
-      const token = await user.getIdToken();
-      const response = await axios.get(`${API}/hos/${user.uid}/current-status`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      setStatusData(response.data);
-      setCurrentStatus(response.data.current_status);
-    } catch (error) {
-      console.error('Error fetching status:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    return () => clearInterval(timer);
+  }, []);
 
   const updateStatus = async (newStatus) => {
     try {
-      const token = await user.getIdToken();
-      await axios.post(`${API}/hos`, {
-        status: newStatus,
-        timestamp: new Date().toISOString(),
-        location: 'Current Location' // Aquí puedes agregar geolocalización
-      }, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      
       setCurrentStatus(newStatus);
-      // Refetch status after update
-      setTimeout(fetchCurrentStatus, 1000);
+      // Here you would make API call to update status
+      console.log('Status updated to:', newStatus);
     } catch (error) {
       console.error('Error updating status:', error);
-    }
-  };
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'driving': return 'bg-green-500';
-      case 'on_duty': return 'bg-yellow-500';
-      case 'sleeper_berth': return 'bg-blue-500';
-      default: return 'bg-gray-500';
-    }
-  };
-
-  const getStatusText = (status) => {
-    switch (status) {
-      case 'driving': return 'Conduciendo';
-      case 'on_duty': return 'En Servicio';
-      case 'sleeper_berth': return 'Descanso';
-      case 'off_duty': return 'Fuera de Servicio';
-      default: return status;
     }
   };
 
   const formatTime = (hours) => {
     const h = Math.floor(hours);
     const m = Math.floor((hours - h) * 60);
-    return `${h}h ${m}m`;
+    return `${h}h ${m.toString().padStart(2, '0')}m`;
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-blue-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="text-gray-600">Cargando dashboard...</p>
-        </div>
-      </div>
-    );
-  }
+  const formatDateTime = (date) => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const month = months[date.getMonth()];
+    const day = date.getDate();
+    const year = date.getFullYear();
+    
+    return `${month} ${day}, ${year}`;
+  };
+
+  const formatTime12Hour = (date) => {
+    return date.toLocaleTimeString('en-US', { 
+      hour: 'numeric', 
+      minute: '2-digit',
+      hour12: true 
+    });
+  };
+
+  const getStatusButtonClass = (status) => {
+    if (currentStatus === status) {
+      return 'bg-green-600 text-white font-bold';
+    }
+    return 'bg-gray-600 text-gray-300 hover:bg-gray-500';
+  };
+
+  const drivenPercentage = (statusData.driving_time_today / 11) * 100;
+  const onDutyPercentage = (statusData.on_duty_time_today / 14) * 100;
+  const weeklyPercentage = (statusData.total_week_hours / 70) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-900 text-white">
       {/* Header */}
-      <div className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center">
-              <img 
-                src="https://customer-assets.emergentagent.com/job_better-apollo-eld/artifacts/y93w67nx_Screenshot%202025-07-18%20at%202.11.14%E2%80%AFPM.png" 
-                alt="KAILED" 
-                className="h-12 w-24 object-contain"
-              />
-              <div className="ml-4">
-                <h1 className="text-xl font-semibold text-gray-900">Dashboard ELD</h1>
-                <p className="text-sm text-gray-600">Bienvenido, {user?.email}</p>
-              </div>
-            </div>
-            <button
-              onClick={logout}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors"
-            >
-              Cerrar Sesión
-            </button>
+      <div className="bg-gray-800 px-4 py-3">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_better-apollo-eld/artifacts/y93w67nx_Screenshot%202025-07-18%20at%202.11.14%E2%80%AFPM.png" 
+              alt="KAILED" 
+              className="h-8 w-16 object-contain"
+            />
           </div>
+          <div className="flex items-center text-green-400">
+            <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="3"/>
+            </svg>
+            <span className="text-sm font-medium">GPS</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Date and Time */}
+      <div className="flex justify-between items-center px-4 py-2 bg-gray-800">
+        <div className="flex items-center">
+          <div className="w-3 h-3 bg-green-400 rounded mr-2"></div>
+          <span className="text-sm">{formatDateTime(currentTime)}</span>
+        </div>
+        <div className="text-lg font-bold">
+          {formatTime12Hour(currentTime)}
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="px-4 py-6">
         
-        {/* Current Status Card */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Estado Actual</h2>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <div className={`w-6 h-6 rounded-full ${getStatusColor(currentStatus)} mr-3`}></div>
-              <span className="text-3xl font-bold text-gray-900">
-                {getStatusText(currentStatus)}
-              </span>
+        {/* Circular Progress Indicators */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
+          
+          {/* Driven */}
+          <div className="text-center">
+            <div className="mb-2">
+              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1V8a1 1 0 00-1-1h-3z"/>
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-white">Driven</h3>
             </div>
-            <div className={`px-6 py-2 rounded-full text-white font-semibold ${
-              statusData.compliance_status === 'compliant' ? 'bg-green-500' : 'bg-red-500'
-            }`}>
-              {statusData.compliance_status === 'compliant' ? 'Cumpliendo' : 'Violación'}
+            
+            <CircularProgress percentage={drivenPercentage} size={180}>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white">11 h</div>
+              </div>
+            </CircularProgress>
+            
+            <div className="mt-4 space-y-1">
+              <div className="flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+                <span className="text-green-400">{formatTime(statusData.remaining_drive_time)}</span>
+              </div>
+              <div className="flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-600 rounded-full mr-2"></div>
+                <span className="text-green-400">{formatTime(statusData.driving_time_today)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* On-Duty */}
+          <div className="text-center">
+            <div className="mb-2">
+              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-white">On-Duty</h3>
+            </div>
+            
+            <CircularProgress percentage={onDutyPercentage} size={180}>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white">14 h</div>
+              </div>
+            </CircularProgress>
+            
+            <div className="mt-4 space-y-1">
+              <div className="flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+                <span className="text-green-400">{formatTime(statusData.on_duty_time_today)}</span>
+              </div>
+              <div className="flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-600 rounded-full mr-2"></div>
+                <span className="text-green-400">{formatTime(statusData.remaining_on_duty_time)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 70 Hour/8 */}
+          <div className="text-center">
+            <div className="mb-2">
+              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd"/>
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-white">70 hora/8</h3>
+            </div>
+            
+            <CircularProgress percentage={weeklyPercentage} size={180}>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white">70 h</div>
+              </div>
+            </CircularProgress>
+            
+            <div className="mt-4 space-y-1">
+              <div className="flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+                <span className="text-green-400">{formatTime(statusData.total_week_hours)}</span>
+              </div>
+              <div className="flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-600 rounded-full mr-2"></div>
+                <span className="text-green-400">{formatTime(statusData.remaining_week_hours)}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* HOS Status Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">Tiempo Conduciendo</h3>
-            <p className="text-3xl font-bold text-blue-600">{formatTime(statusData.driving_time_today)}</p>
-            <p className="text-sm text-gray-500">de 11h permitidas</p>
+        {/* Alerts */}
+        <div className="bg-gray-800 rounded-lg p-4 mb-6">
+          <div className="flex items-center mb-2">
+            <svg className="w-5 h-5 text-yellow-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd"/>
+            </svg>
+            <span className="text-white">Rest obligatori en:</span>
+            <span className="text-white font-bold ml-2">00 h 30m</span>
           </div>
-          
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">Tiempo en Servicio</h3>
-            <p className="text-3xl font-bold text-yellow-600">{formatTime(statusData.on_duty_time_today)}</p>
-            <p className="text-sm text-gray-500">de 14h permitidas</p>
-          </div>
-          
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">Conducción Restante</h3>
-            <p className="text-3xl font-bold text-green-600">{formatTime(statusData.remaining_drive_time)}</p>
-            <p className="text-sm text-gray-500">tiempo disponible</p>
-          </div>
-          
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">Servicio Restante</h3>
-            <p className="text-3xl font-bold text-purple-600">{formatTime(statusData.remaining_on_duty_time)}</p>
-            <p className="text-sm text-gray-500">tiempo disponible</p>
+          <div className="flex items-center">
+            <svg className="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd"/>
+            </svg>
+            <span className="text-white">Possible infracció en:</span>
+            <span className="text-red-400 font-bold ml-2">00 h 30m</span>
           </div>
         </div>
 
-        {/* Status Change Buttons */}
-        <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-6">Cambiar Estado</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { key: 'off_duty', label: 'Fuera de Servicio', color: 'bg-gray-600 hover:bg-gray-700' },
-              { key: 'sleeper_berth', label: 'Descanso', color: 'bg-blue-600 hover:bg-blue-700' },
-              { key: 'on_duty', label: 'En Servicio', color: 'bg-yellow-600 hover:bg-yellow-700' },
-              { key: 'driving', label: 'Conduciendo', color: 'bg-green-600 hover:bg-green-700' }
-            ].map((status) => (
-              <button
-                key={status.key}
-                onClick={() => updateStatus(status.key)}
-                className={`${status.color} text-white py-4 px-6 rounded-xl font-semibold transition-all duration-200 transform hover:scale-105 ${
-                  currentStatus === status.key ? 'ring-4 ring-blue-300' : ''
-                }`}
-              >
-                {status.label}
-              </button>
-            ))}
-          </div>
+        {/* Status Buttons */}
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <button
+            onClick={() => updateStatus('off_duty')}
+            className={`py-4 px-6 rounded-full text-lg font-bold transition-all ${getStatusButtonClass('off_duty')}`}
+          >
+            OFF DUTY
+          </button>
+          <button
+            onClick={() => updateStatus('on_duty')}
+            className={`py-4 px-6 rounded-full text-lg font-bold transition-all ${getStatusButtonClass('on_duty')}`}
+          >
+            ON DUTY
+          </button>
         </div>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center hover:shadow-xl transition-shadow cursor-pointer">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">DVIR</h4>
-            <p className="text-gray-600">Inspección Diaria del Vehículo</p>
-          </div>
+        <div className="grid grid-cols-3 gap-3 mb-8">
+          <button
+            onClick={() => updateStatus('sleeper_berth')}
+            className={`py-3 px-4 rounded-lg text-sm font-bold transition-all ${getStatusButtonClass('sleeper_berth')}`}
+          >
+            SLEEPER
+          </button>
+          <button
+            onClick={() => updateStatus('driving')}
+            className={`py-3 px-4 rounded-lg text-sm font-bold transition-all ${getStatusButtonClass('driving')}`}
+          >
+            DRIVING
+          </button>
+          <button
+            onClick={() => updateStatus('personal_use')}
+            className={`py-3 px-4 rounded-lg text-sm font-bold transition-all ${getStatusButtonClass('personal_use')}`}
+          >
+            PERSONAL USE
+          </button>
+        </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center hover:shadow-xl transition-shadow cursor-pointer">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+        {/* Bottom Navigation */}
+        <div className="fixed bottom-0 left-0 right-0 bg-gray-800 px-4 py-2">
+          <div className="flex justify-around items-center">
+            <div className="text-center">
+              <svg className="w-6 h-6 mx-auto mb-1 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
               </svg>
+              <span className="text-xs text-white">Inicio</span>
             </div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">IFTA</h4>
-            <p className="text-gray-600">Reporte de Combustible</p>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-lg p-6 text-center hover:shadow-xl transition-shadow cursor-pointer">
-            <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            <div className="text-center">
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
               </svg>
+              <span className="text-xs text-gray-400">Resumen</span>
             </div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Reportes</h4>
-            <p className="text-gray-600">Historial y Análisis</p>
+            <div className="text-center">
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/>
+              </svg>
+              <span className="text-xs text-gray-400">Ubicaciones</span>
+            </div>
+            <div className="text-center">
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd"/>
+              </svg>
+              <span className="text-xs text-gray-400">Exportar</span>
+            </div>
+            <div className="text-center" onClick={logout}>
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd"/>
+              </svg>
+              <span className="text-xs text-gray-400">Ajustes</span>
+            </div>
           </div>
         </div>
       </div>
