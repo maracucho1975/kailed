@@ -179,18 +179,18 @@ const Dashboard = () => {
             
             <CircularProgress percentage={drivenPercentage} size={160} color="blue">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">11 h</div>
+                <div className="text-2xl font-bold text-gray-800">11 h</div>
               </div>
             </CircularProgress>
             
             <div className="mt-3 space-y-1">
               <div className="flex items-center justify-center">
                 <div className="w-2 h-2 bg-blue-400 rounded-full mr-2"></div>
-                <span className="text-blue-400 text-sm">{formatTime(statusData.remaining_drive_time)}</span>
+                <span className="text-blue-600 text-sm font-medium">{formatTime(statusData.remaining_drive_time)}</span>
               </div>
               <div className="flex items-center justify-center">
                 <div className="w-2 h-2 bg-blue-600 rounded-full mr-2"></div>
-                <span className="text-blue-400 text-sm">{formatTime(statusData.driving_time_today)}</span>
+                <span className="text-blue-600 text-sm font-medium">{formatTime(statusData.driving_time_today)}</span>
               </div>
             </div>
           </div>
