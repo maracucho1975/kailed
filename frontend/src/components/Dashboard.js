@@ -237,18 +237,18 @@ const Dashboard = () => {
             
             <CircularProgress percentage={weeklyPercentage} size={160} color="purple">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">70 h</div>
+                <div className="text-2xl font-bold text-gray-800">70 h</div>
               </div>
             </CircularProgress>
             
             <div className="mt-3 space-y-1">
               <div className="flex items-center justify-center">
                 <div className="w-2 h-2 bg-purple-400 rounded-full mr-2"></div>
-                <span className="text-purple-400 text-sm">{formatTime(statusData.total_week_hours)}</span>
+                <span className="text-purple-600 text-sm font-medium">{formatTime(statusData.total_week_hours)}</span>
               </div>
               <div className="flex items-center justify-center">
                 <div className="w-2 h-2 bg-purple-600 rounded-full mr-2"></div>
-                <span className="text-purple-400 text-sm">{formatTime(statusData.remaining_week_hours)}</span>
+                <span className="text-purple-600 text-sm font-medium">{formatTime(statusData.remaining_week_hours)}</span>
               </div>
             </div>
           </div>
