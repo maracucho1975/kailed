@@ -208,18 +208,18 @@ const Dashboard = () => {
             
             <CircularProgress percentage={onDutyPercentage} size={160} color="orange">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">14 h</div>
+                <div className="text-2xl font-bold text-gray-800">14 h</div>
               </div>
             </CircularProgress>
             
             <div className="mt-3 space-y-1">
               <div className="flex items-center justify-center">
                 <div className="w-2 h-2 bg-orange-400 rounded-full mr-2"></div>
-                <span className="text-orange-400 text-sm">{formatTime(statusData.on_duty_time_today)}</span>
+                <span className="text-orange-600 text-sm font-medium">{formatTime(statusData.on_duty_time_today)}</span>
               </div>
               <div className="flex items-center justify-center">
                 <div className="w-2 h-2 bg-orange-600 rounded-full mr-2"></div>
-                <span className="text-orange-400 text-sm">{formatTime(statusData.remaining_on_duty_time)}</span>
+                <span className="text-orange-600 text-sm font-medium">{formatTime(statusData.remaining_on_duty_time)}</span>
               </div>
             </div>
           </div>
