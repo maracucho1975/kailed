@@ -13,14 +13,16 @@ const CircularProgress = ({ percentage, size = 180, strokeWidth = 10, children, 
 
   // Color logic based on percentage and type
   const getProgressColor = () => {
-    if (color === "green" && percentage < 70) return "#10B981"; // Green
-    if (color === "green" && percentage >= 70 && percentage < 90) return "#F59E0B"; // Yellow
-    if (color === "green" && percentage >= 90) return "#EF4444"; // Red
+    if (color === "blue") return "#3B82F6"; // Blue - like login button
+    if (color === "orange") return "#F97316"; // Orange - like KAILED logo
+    if (color === "purple") return "#8B5CF6"; // Purple - professional
     
-    if (color === "yellow") return "#F59E0B"; // Yellow
-    if (color === "red") return "#EF4444"; // Red
+    // Default dynamic colors based on percentage
+    if (percentage < 70) return "#3B82F6"; // Blue
+    if (percentage >= 70 && percentage < 90) return "#F97316"; // Orange
+    if (percentage >= 90) return "#EF4444"; // Red for critical
     
-    return "#10B981"; // Default green
+    return "#3B82F6"; // Default blue
   };
 
   return (
