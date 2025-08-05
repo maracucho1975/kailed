@@ -5,11 +5,23 @@ import axios from 'axios';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const CircularProgress = ({ percentage, size = 200, strokeWidth = 8, children }) => {
+const CircularProgress = ({ percentage, size = 180, strokeWidth = 10, children, color = "green" }) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const strokeDasharray = circumference;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+  // Color logic based on percentage and type
+  const getProgressColor = () => {
+    if (color === "green" && percentage < 70) return "#10B981"; // Green
+    if (color === "green" && percentage >= 70 && percentage < 90) return "#F59E0B"; // Yellow
+    if (color === "green" && percentage >= 90) return "#EF4444"; // Red
+    
+    if (color === "yellow") return "#F59E0B"; // Yellow
+    if (color === "red") return "#EF4444"; // Red
+    
+    return "#10B981"; // Default green
+  };
 
   return (
     <div className="relative inline-flex items-center justify-center">
@@ -29,7 +41,7 @@ const CircularProgress = ({ percentage, size = 200, strokeWidth = 8, children })
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="#10B981"
+          stroke={getProgressColor()}
           strokeWidth={strokeWidth}
           strokeDasharray={strokeDasharray}
           strokeDashoffset={strokeDashoffset}
