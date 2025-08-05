@@ -128,9 +128,9 @@ const Dashboard = () => {
   const weeklyPercentage = (statusData.total_week_hours / 70) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-gray-100 text-gray-800">
       {/* Header */}
-      <div className="bg-gray-800 px-4 py-3">
+      <div className="bg-white shadow-sm px-4 py-3">
         <div className="flex justify-between items-center">
           <div className="flex items-center">
             <img 
@@ -139,7 +139,7 @@ const Dashboard = () => {
               className="h-8 w-16 object-contain"
             />
           </div>
-          <div className="flex items-center text-green-400">
+          <div className="flex items-center text-green-600">
             <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <circle cx="10" cy="10" r="3"/>
             </svg>
@@ -149,12 +149,12 @@ const Dashboard = () => {
       </div>
 
       {/* Date and Time */}
-      <div className="flex justify-between items-center px-4 py-2 bg-gray-800">
+      <div className="flex justify-between items-center px-4 py-2 bg-white border-b border-gray-200">
         <div className="flex items-center">
-          <div className="w-3 h-3 bg-green-400 rounded mr-2"></div>
-          <span className="text-sm">{formatDateTime(currentTime)}</span>
+          <div className="w-3 h-3 bg-green-500 rounded mr-2"></div>
+          <span className="text-sm text-gray-600">{formatDateTime(currentTime)}</span>
         </div>
-        <div className="text-lg font-bold">
+        <div className="text-lg font-bold text-gray-800">
           {formatTime12Hour(currentTime)}
         </div>
       </div>
