@@ -133,6 +133,24 @@ const Dashboard = () => {
   const onDutyPercentage = (statusData.on_duty_time_today / 14) * 100;
   const weeklyPercentage = (statusData.total_week_hours / 70) * 100;
 
+  // Handle screen navigation
+  const handleNavigate = (screen) => {
+    setCurrentScreen(screen);
+  };
+
+  // Render different screens
+  if (currentScreen === 'resumen') {
+    return <ResumenScreen onNavigate={handleNavigate} />;
+  }
+  
+  if (currentScreen === 'ubicaciones') {
+    return <UbicacionesScreen onNavigate={handleNavigate} />;
+  }
+  
+  if (currentScreen === 'ajustes') {
+    return <AjustesScreen onNavigate={handleNavigate} />;
+  }
+
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
       {/* Header */}
