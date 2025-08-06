@@ -134,7 +134,7 @@ const LoginScreen = () => {
 
             <div className="text-center mt-4">
               <p className="text-sm text-gray-600">
-                Bienvenido a KAILED ELD
+                {t('welcome')}
               </p>
             </div>
           </form>
