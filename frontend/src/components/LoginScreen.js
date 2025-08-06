@@ -103,12 +103,9 @@ const LoginScreen = () => {
               </button>
             </div>
 
-            <div className="text-center">
+            <div className="text-center mt-4">
               <p className="text-sm text-gray-600">
-                Usuario de prueba: <strong>kailed@niad.com</strong>
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                Contraseña: <strong>123456789</strong>
+                Bienvenido a KAILED ELD
               </p>
             </div>
           </form>
