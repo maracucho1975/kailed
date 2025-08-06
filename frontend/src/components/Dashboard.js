@@ -7,6 +7,7 @@ import UbicacionesScreen from './UbicacionesScreen';
 import AjustesScreen from './AjustesScreen';
 import VehicleScreen from './VehicleScreen';
 import BluetoothSetup from './BluetoothSetup';
+import ComplianceScreen from './ComplianceScreen';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
