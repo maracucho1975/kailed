@@ -383,6 +383,29 @@ class VehicleLiveData(BaseModel):
     oil_pressure: float
     voltage: float
     engine_hours: float
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    is_driving: bool = False  # Auto-determined based on speed
+    
+class ELDMalfunction(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    driver_id: str
+    malfunction_type: str  # "engine_sync", "data_diagnostic", "power", "timing"
+    description: str
+    detected_at: datetime = Field(default_factory=datetime.utcnow)
+    resolved_at: Optional[datetime] = None
+    status: str = "active"  # "active", "resolved"
+
+class IntermediateRecord(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    driver_id: str
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    current_status: str
+    location_lat: Optional[float] = None
+    location_lng: Optional[float] = None
+    odometer: float
+    engine_hours: float
+    auto_generated: bool = True
 
 # Vehicle Information endpoints
 @api_router.post("/vehicle", response_model=VehicleInfo)
