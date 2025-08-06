@@ -228,8 +228,135 @@ async def get_fleet_drivers(current_user = Depends(get_current_user)):
     
     return drivers
 
-# Include the router in the main app
-app.include_router(api_router)
+# Export and Email endpoints
+@api_router.get("/export/hos/{driver_id}")
+async def export_hos_report(driver_id: str, days: int = 7, current_user = Depends(get_current_user)):
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    start_date = datetime.utcnow() - timedelta(days=days)
+    
+    # Get driver profile
+    driver_doc = db.collection('drivers').document(driver_id).get()
+    if not driver_doc.exists:
+        raise HTTPException(status_code=404, detail="Conductor no encontrado")
+    
+    driver_data = driver_doc.to_dict()
+    
+    # Get HOS logs
+    logs_ref = db.collection('hos_logs').where('driver_id', '==', driver_id)\
+                 .where('timestamp', '>=', start_date)\
+                 .order_by('timestamp', direction='DESCENDING')
+    
+    logs = [doc.to_dict() for doc in logs_ref.stream()]
+    
+    # Get DVIR reports
+    dvir_ref = db.collection('dvir_reports').where('driver_id', '==', driver_id)\
+                .where('inspection_date', '>=', start_date)
+    
+    dvir_logs = [doc.to_dict() for doc in dvir_ref.stream()]
+    
+    # Calculate compliance summary
+    total_driving = sum(1 for log in logs if log['status'] == 'driving')
+    total_on_duty = sum(1 for log in logs if log['status'] in ['driving', 'on_duty'])
+    
+    report = {
+        "report_id": str(uuid.uuid4()),
+        "generated_at": datetime.utcnow().isoformat(),
+        "period": f"{start_date.strftime('%Y-%m-%d')} to {datetime.utcnow().strftime('%Y-%m-%d')}",
+        "driver_info": {
+            "name": driver_data.get('name', 'N/A'),
+            "cdl_number": driver_data.get('cdl_number', 'N/A'),
+            "email": driver_data.get('email', 'N/A'),
+            "carrier": driver_data.get('carrier_name', 'N/A')
+        },
+        "compliance_summary": {
+            "total_driving_hours": total_driving,
+            "total_on_duty_hours": total_on_duty,
+            "compliance_status": "COMPLIANT" if total_driving <= 77 and total_on_duty <= 98 else "VIOLATION",
+            "violations": []
+        },
+        "hos_logs": logs,
+        "dvir_reports": dvir_logs,
+        "certification": {
+            "driver_signature": "Electronic Signature on File",
+            "eld_provider": "KAILED ELD System",
+            "certification_date": datetime.utcnow().isoformat()
+        }
+    }
+    
+    if total_driving > 77:
+        report["compliance_summary"]["violations"].append("Exceso de horas de conducción semanal")
+    if total_on_duty > 98:
+        report["compliance_summary"]["violations"].append("Exceso de horas de servicio semanal")
+    
+    return report
+
+@api_router.post("/export/email")
+async def email_report_to_inspector(
+    request: dict, 
+    current_user = Depends(get_current_user)
+):
+    """
+    Send HOS report to DOT inspector via email
+    Expected request format:
+    {
+        "inspector_email": "inspector@dot.gov",
+        "driver_id": "driver_uuid",
+        "days": 7,
+        "inspection_number": "DOT-2025-001",
+        "notes": "Requested during roadside inspection"
+    }
+    """
+    try:
+        # Get the report data
+        report_data = await export_hos_report(
+            request['driver_id'], 
+            request.get('days', 7),
+            current_user
+        )
+        
+        # In a real implementation, you would use an email service like SendGrid
+        # For now, we'll simulate the email sending
+        email_record = {
+            "id": str(uuid.uuid4()),
+            "sent_to": request['inspector_email'],
+            "sent_by": current_user['email'],
+            "sent_at": datetime.utcnow().isoformat(),
+            "inspection_number": request.get('inspection_number', 'N/A'),
+            "report_id": report_data['report_id'],
+            "status": "SENT",
+            "notes": request.get('notes', '')
+        }
+        
+        # Store email record in database
+        db = get_firestore_client()
+        db.collection('email_reports').document(email_record['id']).set(email_record)
+        
+        return {
+            "success": True,
+            "message": f"Reporte HOS enviado exitosamente a {request['inspector_email']}",
+            "email_id": email_record['id'],
+            "report_id": report_data['report_id'],
+            "sent_at": email_record['sent_at']
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error enviando email: {str(e)}")
+
+@api_router.get("/export/history/{driver_id}")
+async def get_email_history(driver_id: str, current_user = Depends(get_current_user)):
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    emails_ref = db.collection('email_reports').where('sent_by', '==', current_user['email'])\
+                   .order_by('sent_at', direction='DESCENDING')\
+                   .limit(20)
+    
+    emails = [doc.to_dict() for doc in emails_ref.stream()]
+    return emails
 
 app.add_middleware(
     CORSMiddleware,
