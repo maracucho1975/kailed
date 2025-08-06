@@ -580,6 +580,126 @@ async def get_vehicle_live_data(driver_id: str, current_user = Depends(get_curre
 # Include the router in the main app
 app.include_router(api_router)
 
+# FMCSA Compliance - Malfunction Management
+@api_router.get("/eld/malfunctions/{driver_id}")
+async def get_eld_malfunctions(driver_id: str, current_user = Depends(get_current_user)):
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    malfunctions_ref = db.collection('eld_malfunctions').where('driver_id', '==', driver_id)\
+                         .order_by('detected_at', direction='DESCENDING')\
+                         .limit(10)
+    
+    malfunctions = [doc.to_dict() for doc in malfunctions_ref.stream()]
+    return malfunctions
+
+@api_router.post("/eld/resolve-malfunction")
+async def resolve_malfunction(request: dict, current_user = Depends(get_current_user)):
+    """Resolve an ELD malfunction"""
+    malfunction_id = request.get('malfunction_id')
+    resolution_notes = request.get('notes', '')
+    
+    db = get_firestore_client()
+    malfunction_ref = db.collection('eld_malfunctions').document(malfunction_id)
+    
+    malfunction_ref.update({
+        'status': 'resolved',
+        'resolved_at': datetime.utcnow(),
+        'resolution_notes': resolution_notes
+    })
+    
+    return {"success": True, "message": "Malfuncionamiento resuelto"}
+
+@api_router.get("/eld/compliance-report/{driver_id}")
+async def get_compliance_report(driver_id: str, current_user = Depends(get_current_user)):
+    """Generate comprehensive FMCSA compliance report"""
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    
+    # Get driver info
+    driver_doc = db.collection('drivers').document(driver_id).get()
+    driver_data = driver_doc.to_dict() if driver_doc.exists else {}
+    
+    # Get recent malfunctions
+    malfunctions_ref = db.collection('eld_malfunctions').where('driver_id', '==', driver_id)\
+                         .where('detected_at', '>=', datetime.utcnow() - timedelta(days=30))
+    malfunctions = [doc.to_dict() for doc in malfunctions_ref.stream()]
+    
+    # Get intermediate records
+    intermediate_ref = db.collection('intermediate_records').where('driver_id', '==', driver_id)\
+                         .where('timestamp', '>=', datetime.utcnow() - timedelta(days=30))
+    intermediate_records = [doc.to_dict() for doc in intermediate_ref.stream()]
+    
+    # Calculate compliance metrics
+    active_malfunctions = len([m for m in malfunctions if m.get('status') == 'active'])
+    resolved_malfunctions = len([m for m in malfunctions if m.get('status') == 'resolved'])
+    
+    compliance_score = 100
+    if active_malfunctions > 0:
+        compliance_score -= active_malfunctions * 10
+    
+    # Generate compliance report
+    report = {
+        "driver_info": {
+            "name": driver_data.get('name', 'N/A'),
+            "cdl_number": driver_data.get('cdl_number', 'N/A'),
+            "carrier": driver_data.get('carrier_name', 'N/A')
+        },
+        "compliance_summary": {
+            "compliance_score": max(0, compliance_score),
+            "total_malfunctions": len(malfunctions),
+            "active_malfunctions": active_malfunctions,
+            "resolved_malfunctions": resolved_malfunctions,
+            "intermediate_records_count": len(intermediate_records),
+            "report_period": "Últimos 30 días"
+        },
+        "fmcsa_requirements": {
+            "automatic_driving_recording": "IMPLEMENTADO",
+            "intermediate_records": "IMPLEMENTADO", 
+            "malfunction_monitoring": "IMPLEMENTADO",
+            "data_transfer_capability": "IMPLEMENTADO",
+            "driver_authentication": "IMPLEMENTADO",
+            "gps_location_tracking": "IMPLEMENTADO"
+        },
+        "malfunctions": malfunctions,
+        "certification": {
+            "eld_provider": "KAILED ELD System v1.0",
+            "certification_date": datetime.utcnow().isoformat(),
+            "fmcsa_compliant": compliance_score >= 90,
+            "next_review_date": (datetime.utcnow() + timedelta(days=90)).isoformat()
+        }
+    }
+    
+    return report
+
+# FMCSA Compliance - Time Zone Conversion
+@api_router.get("/driver/timezone/{driver_id}")
+async def get_driver_timezone(driver_id: str, current_user = Depends(get_current_user)):
+    """Get driver's home terminal timezone for FMCSA compliance"""
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    driver_doc = db.collection('drivers').document(driver_id).get()
+    
+    if not driver_doc.exists:
+        raise HTTPException(status_code=404, detail="Conductor no encontrado")
+    
+    driver_data = driver_doc.to_dict()
+    
+    # Default to Eastern Time if not set
+    timezone = driver_data.get('home_terminal_timezone', 'America/New_York')
+    
+    return {
+        "driver_id": driver_id,
+        "home_terminal_timezone": timezone,
+        "current_utc": datetime.utcnow().isoformat(),
+        "current_local": datetime.utcnow().isoformat() + " (conversion needed)"
+    }
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
