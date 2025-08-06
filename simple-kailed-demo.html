@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAILED ELD - Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f3f4f6; }
+        
+        .splash { 
+            background: linear-gradient(135deg, #3b82f6, #1e40af); 
+            color: white; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        
+        .logo { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 16px; 
+            text-align: center; 
+            margin-bottom: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .logo h1 { 
+            color: #111827; 
+            font-size: 2.5rem; 
+            margin: 10px 0; 
+            font-weight: bold;
+        }
+        
+        .truck { font-size: 4rem; margin-bottom: 10px; }
+        
+        .dashboard { 
+            padding: 20px; 
+            display: none; 
+            max-width: 400px; 
+            margin: 0 auto;
+        }
+        
+        .header { 
+            background: white; 
+            padding: 15px; 
+            margin: -20px -20px 20px -20px; 
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .compliance { 
+            background: linear-gradient(to right, #dbeafe, #f3e8ff); 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            border: 2px solid #3b82f6;
+            text-align: center;
+        }
+        
+        .hos-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .circle { 
+            width: 100px; 
+            height: 100px; 
+            border: 6px solid #e5e7eb; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            margin: 15px auto;
+            font-size: 1.2rem;
+        }
+        
+        .blue { border-top-color: #3b82f6; border-right-color: #3b82f6; }
+        .orange { border-top-color: #f97316; border-right-color: #f97316; }
+        .purple { border-top-color: #8b5cf6; border-right-color: #8b5cf6; }
+        
+        .btn { 
+            padding: 15px 20px; 
+            margin: 5px; 
+            border: none; 
+            border-radius: 25px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            font-size: 16px;
+            width: 100%;
+        }
+        
+        .btn-active { background: #16a34a; color: white; }
+        .btn-inactive { background: #6b7280; color: #d1d5db; }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 10px; 
+            margin-bottom: 15px;
+        }
+        
+        .grid3 { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr 1fr; 
+            gap: 5px; 
+        }
+        
+        .grid3 .btn { font-size: 12px; padding: 12px 8px; }
+        
+        .alerts {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        
+        .warning { background: #fef3c7; }
+        .danger { background: #fecaca; }
+        
+        .bottom-nav { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            background: white; 
+            padding: 10px; 
+            border-top: 1px solid #e5e7eb; 
+            display: flex; 
+            justify-content: space-around;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .nav-item {
+            text-align: center;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .nav-active { color: #3b82f6; font-weight: bold; }
+        
+        .loading {
+            display: flex;
+            gap: 5px;
+            margin-top: 20px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite both;
+        }
+        
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="splash" class="splash">
+        <div class="logo">
+            <div class="truck">🚛</div>
+            <h1>KAILED</h1>
+            <p style="color: #666;">Electronic Logging Device</p>
+        </div>
+        <div class="loading">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        <p style="margin-top: 15px; font-size: 18px;">Cargando...</p>
+    </div>
+
+    <div id="dashboard" class="dashboard">
+        <div class="header">
+            <h2>🚛 KAILED ELD</h2>
+            <span style="color: #16a34a; font-weight: bold;">🟢 OBD-II</span>
+        </div>
+        
+        <div class="compliance">
+            <div style="font-size: 18px; font-weight: bold;">🟢 FMCSA Compliance: 98%</div>
+            <div style="font-size: 12px; margin-top: 5px; color: #666;">ELD Certificado ✅</div>
+        </div>
+        
+        <div class="hos-section">
+            <h3 style="color: #3b82f6; margin-bottom: 15px;">📊 Hours of Service</h3>
+            
+            <div style="margin-bottom: 20px;">
+                <h4>🚗 Driven</h4>
+                <div class="circle blue">11h</div>
+                <div style="font-size: 12px; color: #666;">
+                    🔵 3h 45m usado | 🔵 7h 14m restante
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h4>⏰ On-Duty</h4>
+                <div class="circle orange">14h</div>
+                <div style="font-size: 12px; color: #666;">
+                    🟠 8h 27m usado | 🟠 5h 32m restante
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h4>📅 70 Hour/8</h4>
+                <div class="circle purple">70h</div>
+                <div style="font-size: 12px; color: #666;">
+                    🟣 56h 56m usado | 🟣 13h 03m restante
+                </div>
+            </div>
+        </div>
+        
+        <div class="alerts">
+            <div class="alert-item warning">
+                ⚠️ Rest obligatori en: <strong>00h 30m</strong>
+            </div>
+            <div class="alert-item danger">
+                🚨 Possible infracció en: <strong>00h 30m</strong>
+            </div>
+        </div>
+        
+        <div class="grid">
+            <button id="off" class="btn btn-active" onclick="setStatus('off')">OFF DUTY</button>
+            <button id="on" class="btn btn-inactive" onclick="setStatus('on')">ON DUTY</button>
+        </div>
+        
+        <div class="grid3">
+            <button class="btn btn-inactive" onclick="setStatus('sleep')">SLEEPER</button>
+            <button class="btn btn-inactive" onclick="setStatus('drive')">DRIVING</button>
+            <button class="btn btn-inactive" onclick="setStatus('personal')">PERSONAL</button>
+        </div>
+        
+        <div style="height: 80px;"></div> <!-- Space for bottom nav -->
+        
+        <div class="bottom-nav">
+            <div class="nav-item nav-active">🏠<br>Inicio</div>
+            <div class="nav-item">📊<br>Resumen</div>
+            <div class="nav-item">📍<br>Ubicaciones</div>
+            <div class="nav-item" onclick="sendEmail()">📧<br>Email DOT</div>
+            <div class="nav-item">⚙️<br>Ajustes</div>
+        </div>
+    </div>
+
+    <script>
+        // Show splash for 3 seconds, then dashboard
+        setTimeout(() => {
+            document.getElementById('splash').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }, 3000);
+        
+        function setStatus(status) {
+            // Reset all buttons
+            document.getElementById('off').className = 'btn btn-inactive';
+            document.getElementById('on').className = 'btn btn-inactive';
+            
+            // Activate selected button
+            if (status === 'off') {
+                document.getElementById('off').className = 'btn btn-active';
+            } else if (status === 'on') {
+                document.getElementById('on').className = 'btn btn-active';
+            }
+            
+            console.log('Estado cambiado a:', status);
+            
+            // Show feedback
+            const statusText = status === 'off' ? 'OFF DUTY' : status === 'on' ? 'ON DUTY' : status.toUpperCase();
+            alert('✅ Estado cambiado a: ' + statusText);
+        }
+        
+        function sendEmail() {
+            const email = prompt('📧 Email del inspector DOT:', 'inspector@dot.gov');
+            if (email) {
+                alert('✅ Reporte HOS enviado exitosamente a ' + email + '\n\nIncluye:\n• Registros HOS completos\n• Ubicaciones GPS\n• Datos del vehículo\n• Certificación digital KAILED');
+            }
+        }
+        
+        // Auto-create intermediate records every hour (demo)
+        setInterval(() => {
+            console.log('🔄 Registro intermedio creado automáticamente');
+        }, 3600000);
+    </script>
+</body>
+</html>
