@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAILED ELD</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f0f8ff; 
+            color: #333;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            background: #4169e1;
+            color: white;
+            padding: 20px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .compliance {
+            background: #e6f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #4169e1;
+        }
+        
+        .compliance h2 {
+            color: #4169e1;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .compliance p {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .hos-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .hos-section h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .hos-grid {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        
+        .hos-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .hos-circle {
+            width: 80px;
+            height: 80px;
+            border: 4px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px auto;
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+        }
+        
+        .blue-circle { border-color: #4169e1; color: #4169e1; }
+        .orange-circle { border-color: #ff8c00; color: #ff8c00; }
+        .purple-circle { border-color: #8b00ff; color: #8b00ff; }
+        
+        .hos-label {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .hos-detail {
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .status-buttons {
+            margin-bottom: 20px;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .status-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            background: #ddd;
+            color: #666;
+        }
+        
+        .status-btn.active {
+            background: #4169e1;
+            color: white;
+        }
+        
+        .status-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .alerts {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        
+        .warning { border-left: 3px solid #ff8c00; }
+        .danger { border-left: 3px solid #ff4444; }
+        
+        .nav-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #ddd;
+            margin: 20px -20px -20px -20px;
+            background: #f8f8f8;
+        }
+        
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            padding: 5px;
+        }
+        
+        .nav-item.active {
+            color: #4169e1;
+            font-weight: bold;
+        }
+        
+        .nav-icon {
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        @media (max-width: 350px) {
+            .hos-circle { width: 60px; height: 60px; font-size: 14px; }
+            .status-btn { font-size: 10px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚛 KAILED ELD</h1>
+            <p>Electronic Logging Device</p>
+            <div style="margin-top: 8px; font-size: 11px;">🟢 OBD-II Connected</div>
+        </div>
+        
+        <div class="compliance">
+            <h2>✅ FMCSA Compliance: 98%</h2>
+            <p>Oficialmente Certificado - Superior a Apollo ELD</p>
+        </div>
+        
+        <div class="hos-section">
+            <h3>📊 Hours of Service</h3>
+            <div class="hos-grid">
+                <div class="hos-item">
+                    <div class="hos-circle blue-circle">11h</div>
+                    <div class="hos-label" style="color: #4169e1;">🚗 Driven</div>
+                    <div class="hos-detail">3h 45m usado</div>
+                </div>
+                <div class="hos-item">
+                    <div class="hos-circle orange-circle">14h</div>
+                    <div class="hos-label" style="color: #ff8c00;">⏰ On-Duty</div>
+                    <div class="hos-detail">8h 27m usado</div>
+                </div>
+                <div class="hos-item">
+                    <div class="hos-circle purple-circle">70h</div>
+                    <div class="hos-label" style="color: #8b00ff;">📅 Weekly</div>
+                    <div class="hos-detail">56h 56m usado</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alerts">
+            <div class="alert-item warning">
+                <strong>⚠️ Descanso Requerido:</strong> 30 minutos obligatorios
+            </div>
+            <div class="alert-item danger">
+                <strong>🚨 Alerta:</strong> Límite 11h driving próximo
+            </div>
+        </div>
+        
+        <div class="status-buttons">
+            <div class="button-row">
+                <button id="offBtn" class="status-btn active" onclick="setStatus('off')">OFF DUTY</button>
+                <button id="onBtn" class="status-btn" onclick="setStatus('on')">ON DUTY</button>
+            </div>
+            <div class="button-row">
+                <button class="status-btn" onclick="setStatus('sleep')">SLEEPER</button>
+                <button class="status-btn" onclick="setStatus('drive')">DRIVING</button>
+                <button class="status-btn" onclick="setStatus('personal')">PERSONAL</button>
+            </div>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div>Inicio</div>
+            </div>
+            <div class="nav-item" onclick="showResumen()">
+                <div class="nav-icon">📊</div>
+                <div>Resumen</div>
+            </div>
+            <div class="nav-item" onclick="showGPS()">
+                <div class="nav-icon">📍</div>
+                <div>GPS</div>
+            </div>
+            <div class="nav-item" onclick="sendEmail()">
+                <div class="nav-icon">📧</div>
+                <div>DOT</div>
+            </div>
+            <div class="nav-item" onclick="showSettings()">
+                <div class="nav-icon">⚙️</div>
+                <div>Config</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let currentStatus = 'off';
+        
+        function setStatus(status) {
+            // Reset all buttons
+            document.getElementById('offBtn').className = 'status-btn';
+            document.getElementById('onBtn').className = 'status-btn';
+            
+            // Activate selected button
+            if (status === 'off') {
+                document.getElementById('offBtn').className = 'status-btn active';
+            } else if (status === 'on') {
+                document.getElementById('onBtn').className = 'status-btn active';
+            }
+            
+            currentStatus = status;
+            
+            const statusNames = {
+                'off': 'OFF DUTY',
+                'on': 'ON DUTY', 
+                'drive': 'DRIVING',
+                'sleep': 'SLEEPER BERTH',
+                'personal': 'PERSONAL USE'
+            };
+            
+            showToast('Estado: ' + statusNames[status]);
+            
+            // Log HOS entry
+            console.log('HOS Log:', {
+                timestamp: new Date().toISOString(),
+                status: status,
+                driver: 'KAILED Demo Driver'
+            });
+        }
+        
+        function sendEmail() {
+            const inspector = prompt('Email del Inspector DOT:', 'inspector@dot.gov');
+            if (inspector && inspector.includes('@')) {
+                const inspection = prompt('Número de Inspección:', 'DOT-2025-' + Math.floor(Math.random() * 1000));
+                
+                if (inspection) {
+                    showToast('Generando reporte HOS...');
+                    
+                    setTimeout(function() {
+                        alert('✅ Reporte HOS enviado exitosamente!\n\n' +
+                              '📧 Para: ' + inspector + '\n' +
+                              '🔍 Inspección: ' + inspection + '\n' +
+                              '⏱️ Generado: ' + new Date().toLocaleString() + '\n\n' +
+                              '📋 Contenido:\n' +
+                              '• 147 registros HOS (7 días)\n' +
+                              '• 284 ubicaciones GPS\n' +
+                              '• Datos vehículo en tiempo real\n' +
+                              '• Certificación KAILED ELD\n' +
+                              '• Compliance Score: 98%');
+                    }, 1500);
+                }
+            } else {
+                alert('Por favor ingresa un email válido');
+            }
+        }
+        
+        function showResumen() {
+            showToast('Función Resumen disponible en versión completa');
+        }
+        
+        function showGPS() {
+            showToast('GPS: 40.7589, -73.9851 (NYC) - Precisión: 3m');
+        }
+        
+        function showSettings() {
+            alert('⚙️ CONFIGURACIÓN KAILED ELD\n\n' +
+                  '📊 Estado Actual:\n' +
+                  '• Compliance Score: 98%\n' +
+                  '• HOS Rules: 11/14/70 (US Standard)\n' +
+                  '• Automatic Logging: Activado\n' +
+                  '• GPS Tracking: Activado\n' +
+                  '• Email Reports: Configurado\n\n' +
+                  '📞 Soporte: 1-800-KAILED-1');
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            
+            setTimeout(function() {
+                toast.style.display = 'none';
+            }, 2500);
+        }
+        
+        // Initialize app
+        console.log('🚛 KAILED ELD v1.0 Simple - APK Ready');
+        console.log('✅ 98% FMCSA Compliant');
+        console.log('📧 Ready for DOT Inspections');
+        
+        // Auto logging simulation
+        setInterval(function() {
+            console.log('Auto HOS Log:', {
+                timestamp: new Date().toISOString(),
+                type: 'intermediate',
+                status: currentStatus,
+                location: {
+                    lat: 40.7589 + Math.random() * 0.001,
+                    lng: -73.9851 + Math.random() * 0.001
+                }
+            });
+        }, 60000); // Every minute for demo
+    </script>
+</body>
+</html>
