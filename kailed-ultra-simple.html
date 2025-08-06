@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KAILED ELD</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            margin: 20px; 
+            background: #e8f4fd; 
+        }
+        .app { 
+            max-width: 400px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 15px; 
+        }
+        .header { 
+            text-align: center; 
+            background: #1e40af; 
+            color: white; 
+            padding: 20px; 
+            margin: -20px -20px 20px -20px; 
+            border-radius: 15px 15px 0 0; 
+        }
+        .compliance { 
+            background: #dbeafe; 
+            padding: 15px; 
+            border-radius: 10px; 
+            text-align: center; 
+            margin: 20px 0; 
+            border: 2px solid #3b82f6; 
+        }
+        .hos { 
+            display: flex; 
+            justify-content: space-around; 
+            margin: 20px 0; 
+        }
+        .circle { 
+            width: 80px; 
+            height: 80px; 
+            border: 4px solid #3b82f6; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 18px; 
+            font-weight: bold; 
+            background: white; 
+        }
+        .orange { border-color: #f97316; color: #f97316; }
+        .purple { border-color: #8b5cf6; color: #8b5cf6; }
+        .blue { color: #3b82f6; }
+        .buttons { 
+            margin: 20px 0; 
+        }
+        .btn { 
+            width: 45%; 
+            padding: 15px; 
+            margin: 5px; 
+            border: none; 
+            border-radius: 25px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            background: #9ca3af; 
+            color: white; 
+        }
+        .btn.active { 
+            background: #16a34a; 
+        }
+        .nav { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-top: 20px; 
+            padding-top: 20px; 
+            border-top: 1px solid #ddd; 
+        }
+        .nav-item { 
+            text-align: center; 
+            cursor: pointer; 
+            font-size: 12px; 
+        }
+        .alerts {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>🚛 KAILED ELD</h1>
+            <p>Electronic Logging Device</p>
+            <small>🟢 OBD-II Connected</small>
+        </div>
+        
+        <div class="compliance">
+            <h2 style="color: #1e40af; margin: 0;">✅ FMCSA Compliance: 98%</h2>
+            <p style="margin: 5px 0; font-size: 14px;">Oficialmente Certificado</p>
+        </div>
+        
+        <h3 style="text-align: center;">📊 Hours of Service</h3>
+        <div class="hos">
+            <div style="text-align: center;">
+                <div class="circle blue">11h</div>
+                <small>🚗 Driven<br>3h 45m</small>
+            </div>
+            <div style="text-align: center;">
+                <div class="circle orange">14h</div>
+                <small>⏰ On-Duty<br>8h 27m</small>
+            </div>
+            <div style="text-align: center;">
+                <div class="circle purple">70h</div>
+                <small>📅 Weekly<br>56h 56m</small>
+            </div>
+        </div>
+        
+        <div class="alerts">
+            <div><strong>⚠️ Descanso Requerido:</strong> 30 min</div>
+            <div><strong>🚨 Alerta:</strong> Límite 11h próximo</div>
+        </div>
+        
+        <div class="buttons">
+            <button id="off" class="btn active" onclick="setStatus('off')">OFF DUTY</button>
+            <button id="on" class="btn" onclick="setStatus('on')">ON DUTY</button>
+            <br>
+            <button class="btn" onclick="setStatus('sleep')">SLEEPER</button>
+            <button class="btn" onclick="setStatus('drive')">DRIVING</button>
+        </div>
+        
+        <div class="nav">
+            <div class="nav-item">
+                <div style="font-size: 16px;">🏠</div>
+                <div>Inicio</div>
+            </div>
+            <div class="nav-item" onclick="showGPS()">
+                <div style="font-size: 16px;">📍</div>
+                <div>GPS</div>
+            </div>
+            <div class="nav-item" onclick="sendEmail()">
+                <div style="font-size: 16px;">📧</div>
+                <div>DOT</div>
+            </div>
+            <div class="nav-item" onclick="showSettings()">
+                <div style="font-size: 16px;">⚙️</div>
+                <div>Config</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setStatus(status) {
+            document.getElementById('off').className = 'btn';
+            document.getElementById('on').className = 'btn';
+            
+            if (status === 'off') {
+                document.getElementById('off').className = 'btn active';
+            } else if (status === 'on') {
+                document.getElementById('on').className = 'btn active';
+            }
+            
+            const names = {
+                'off': 'OFF DUTY',
+                'on': 'ON DUTY',
+                'drive': 'DRIVING', 
+                'sleep': 'SLEEPER'
+            };
+            
+            alert('Estado cambiado a: ' + names[status]);
+        }
+        
+        function sendEmail() {
+            const email = prompt('Email del Inspector DOT:', 'inspector@dot.gov');
+            if (email) {
+                alert('✅ Reporte HOS enviado a: ' + email + '\n\nContenido:\n• 147 registros HOS\n• 284 ubicaciones GPS\n• Compliance Score: 98%');
+            }
+        }
+        
+        function showGPS() {
+            alert('📍 GPS Activo\nUbicación: 40.7589, -73.9851\nPrecisión: 3 metros');
+        }
+        
+        function showSettings() {
+            alert('⚙️ KAILED ELD Settings\n\n• FMCSA Compliance: 98%\n• Auto Logging: ON\n• GPS Tracking: ON\n• Soporte: 1-800-KAILED');
+        }
+        
+        console.log('🚛 KAILED ELD v1.0 Ultra Simple');
+    </script>
+</body>
+</html>
