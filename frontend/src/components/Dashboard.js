@@ -72,6 +72,7 @@ const Dashboard = () => {
     remaining_week_hours: 13.05 // 13h 03m
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
