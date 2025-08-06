@@ -232,6 +232,10 @@ const Dashboard = () => {
     return <VehicleScreen onNavigate={handleNavigate} />;
   }
 
+  if (currentScreen === 'compliance') {
+    return <ComplianceScreen onNavigate={handleNavigate} />;
+  }
+
   // Default to home screen
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
