@@ -348,6 +348,13 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Email Report Modal */}
+      <EmailReportModal 
+        isOpen={showEmailModal}
+        onClose={() => setShowEmailModal(false)}
+        user={user}
+      />
     </div>
   );
 };
