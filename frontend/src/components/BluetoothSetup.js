@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const BluetoothSetup = ({ onClose, onConnect }) => {
+const BluetoothSetup = ({ isOpen, onClose, onConnect }) => {
   const [scanning, setScanning] = useState(false);
   const [availableDevices, setAvailableDevices] = useState([
     { id: 'obd1', name: 'KAILED ELD-BT v2.1', rssi: -45, paired: false },
@@ -8,6 +8,8 @@ const BluetoothSetup = ({ onClose, onConnect }) => {
     { id: 'obd3', name: 'ELM327 Bluetooth', rssi: -78, paired: true },
   ]);
   const [connecting, setConnecting] = useState(null);
+
+  if (!isOpen) return null;
 
   const startScan = () => {
     setScanning(true);
