@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../utils/translations';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
