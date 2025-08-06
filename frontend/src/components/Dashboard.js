@@ -155,6 +155,10 @@ const Dashboard = () => {
     return <AjustesScreen onNavigate={handleNavigate} />;
   }
 
+  if (currentScreen === 'vehicle') {
+    return <VehicleScreen onNavigate={handleNavigate} />;
+  }
+
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
       {/* Header */}
