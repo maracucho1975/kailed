@@ -76,6 +76,7 @@ const Dashboard = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
+  const [currentScreen, setCurrentScreen] = useState('home');
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
