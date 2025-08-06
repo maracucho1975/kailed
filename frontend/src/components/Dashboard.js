@@ -158,6 +158,24 @@ const Dashboard = () => {
     );
   }
 
+  // Render different screens with improved navigation
+  if (currentScreen === 'resumen') {
+    return <ResumenScreen onNavigate={handleNavigate} />;
+  }
+  
+  if (currentScreen === 'ubicaciones') {
+    return <UbicacionesScreen onNavigate={handleNavigate} />;
+  }
+  
+  if (currentScreen === 'ajustes') {
+    return <AjustesScreen onNavigate={handleNavigate} />;
+  }
+
+  if (currentScreen === 'vehicle') {
+    return <VehicleScreen onNavigate={handleNavigate} />;
+  }
+
+  // Default to home screen
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
       {/* Header */}
