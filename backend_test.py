@@ -579,6 +579,7 @@ class KailedELDTester:
         self.test_export_and_email_endpoints()
         self.test_vehicle_endpoints()
         self.test_fleet_management_endpoints()
+        self.test_fmcsa_compliance_endpoints()
         
         # Print summary
         print("\n" + "=" * 50)
