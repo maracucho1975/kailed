@@ -358,6 +358,9 @@ async def get_email_history(driver_id: str, current_user = Depends(get_current_u
     emails = [doc.to_dict() for doc in emails_ref.stream()]
     return emails
 
+# Include the router in the main app
+app.include_router(api_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
