@@ -121,6 +121,7 @@ const AjustesScreen = ({ onNavigate }) => {
               >
                 <option value="es">Español</option>
                 <option value="en">English</option>
+                <option value="pt-br">Português (Brasil)</option>
                 <option value="fr">Français</option>
               </select>
             </div>
