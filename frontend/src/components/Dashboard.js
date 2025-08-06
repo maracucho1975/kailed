@@ -336,23 +336,23 @@ const Dashboard = () => {
         {/* Bottom Navigation */}
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2 shadow-lg">
           <div className="flex justify-around items-center">
-            <div className="text-center">
+            <div className="text-center" onClick={() => handleNavigate('home')}>
               <svg className="w-6 h-6 mx-auto mb-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
               </svg>
               <span className="text-xs text-blue-600 font-medium">Inicio</span>
             </div>
-            <div className="text-center">
-              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+            <div className="text-center" onClick={() => handleNavigate('resumen')}>
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400 cursor-pointer hover:text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
               </svg>
-              <span className="text-xs text-gray-500">Resumen</span>
+              <span className="text-xs text-gray-500 cursor-pointer hover:text-blue-600">Resumen</span>
             </div>
-            <div className="text-center">
-              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+            <div className="text-center" onClick={() => handleNavigate('ubicaciones')}>
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400 cursor-pointer hover:text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/>
               </svg>
-              <span className="text-xs text-gray-500">Ubicaciones</span>
+              <span className="text-xs text-gray-500 cursor-pointer hover:text-blue-600">Ubicaciones</span>
             </div>
             <div className="text-center" onClick={() => setShowEmailModal(true)}>
               <svg className="w-6 h-6 mx-auto mb-1 text-blue-600 cursor-pointer hover:text-blue-700" fill="currentColor" viewBox="0 0 20 20">
@@ -361,11 +361,11 @@ const Dashboard = () => {
               </svg>
               <span className="text-xs text-blue-600 font-medium cursor-pointer hover:text-blue-700">Email DOT</span>
             </div>
-            <div className="text-center" onClick={logout}>
-              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+            <div className="text-center" onClick={() => handleNavigate('ajustes')}>
+              <svg className="w-6 h-6 mx-auto mb-1 text-gray-400 cursor-pointer hover:text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd"/>
               </svg>
-              <span className="text-xs text-gray-500">Ajustes</span>
+              <span className="text-xs text-gray-500 cursor-pointer hover:text-blue-600">Ajustes</span>
             </div>
           </div>
         </div>
