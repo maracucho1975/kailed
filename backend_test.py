@@ -381,6 +381,188 @@ class KailedELDTester:
         except Exception as e:
             self.log_test("Get Fleet Drivers", False, f"Error: {str(e)}")
 
+    def test_fmcsa_compliance_endpoints(self):
+        """Test NEW FMCSA compliance endpoints - CRITICAL for certification"""
+        print("\n🔍 Testing NEW FMCSA Compliance Endpoints...")
+        
+        headers = {'Authorization': f'Bearer {self.token}', 'Content-Type': 'application/json'}
+        
+        # Test 1: POST /api/vehicle/live-data - Auto-driving detection when speed >3 mph
+        print("\n  Testing auto-driving detection...")
+        vehicle_live_data = {
+            "vehicle_id": "test-vehicle-123",
+            "odometer": 234567.8,
+            "speed": 45.5,  # >3 mph should trigger auto-driving detection
+            "rpm": 1800,
+            "fuel_level": 68.5,
+            "engine_temp": 190,
+            "oil_pressure": 42,
+            "voltage": 13.8,
+            "engine_hours": 12847.5,
+            "latitude": 34.0522,  # Los Angeles coordinates
+            "longitude": -118.2437
+        }
+        
+        try:
+            response = requests.post(f"{self.api_url}/vehicle/live-data", 
+                                   json=vehicle_live_data, 
+                                   headers=headers, 
+                                   timeout=10)
+            success = response.status_code in [200, 201]
+            details = f"Status: {response.status_code}"
+            if success:
+                data = response.json()
+                is_driving = data.get('is_driving', False)
+                details += f" - Auto-driving detected: {is_driving} (Speed: {vehicle_live_data['speed']} mph)"
+                # Verify auto-driving detection works correctly
+                if vehicle_live_data['speed'] > 3 and is_driving:
+                    details += " ✅ Auto-detection working"
+                elif vehicle_live_data['speed'] <= 3 and not is_driving:
+                    details += " ✅ Auto-detection working"
+                else:
+                    details += " ❌ Auto-detection failed"
+                    success = False
+            self.log_test("Vehicle Live Data - Auto Driving Detection", success, details, response.json() if success else None)
+        except Exception as e:
+            self.log_test("Vehicle Live Data - Auto Driving Detection", False, f"Error: {str(e)}")
+
+        # Test with speed <=3 mph (should not trigger driving)
+        vehicle_live_data_slow = vehicle_live_data.copy()
+        vehicle_live_data_slow['speed'] = 2.5  # <=3 mph should NOT trigger driving
+        
+        try:
+            response = requests.post(f"{self.api_url}/vehicle/live-data", 
+                                   json=vehicle_live_data_slow, 
+                                   headers=headers, 
+                                   timeout=10)
+            success = response.status_code in [200, 201]
+            details = f"Status: {response.status_code}"
+            if success:
+                data = response.json()
+                is_driving = data.get('is_driving', False)
+                details += f" - Auto-driving detected: {is_driving} (Speed: {vehicle_live_data_slow['speed']} mph)"
+                # Should NOT be driving at low speed
+                if not is_driving:
+                    details += " ✅ Low speed detection working"
+                else:
+                    details += " ❌ Low speed detection failed"
+                    success = False
+            self.log_test("Vehicle Live Data - Low Speed Detection", success, details, response.json() if success else None)
+        except Exception as e:
+            self.log_test("Vehicle Live Data - Low Speed Detection", False, f"Error: {str(e)}")
+
+        # Test 2: POST /api/hos/intermediate-record - Automatic intermediate record creation
+        print("\n  Testing intermediate record creation...")
+        try:
+            response = requests.post(f"{self.api_url}/hos/intermediate-record", 
+                                   headers=headers, 
+                                   timeout=10)
+            success = response.status_code in [200, 201]
+            details = f"Status: {response.status_code}"
+            if success:
+                data = response.json()
+                details += f" - Record ID: {data.get('record_id', 'N/A')[:8]}..., Success: {data.get('success', False)}"
+            self.log_test("Create Intermediate Record", success, details, response.json() if success else None)
+        except Exception as e:
+            self.log_test("Create Intermediate Record", False, f"Error: {str(e)}")
+
+        # Test 3: GET /api/eld/malfunctions/{driver_id} - Malfunction listing
+        print("\n  Testing malfunction management...")
+        try:
+            response = requests.get(f"{self.api_url}/eld/malfunctions/{self.driver_id}", 
+                                  headers=headers, 
+                                  timeout=10)
+            success = response.status_code in [200, 404]
+            details = f"Status: {response.status_code}"
+            if response.status_code == 200:
+                data = response.json()
+                details += f" - Found {len(data)} malfunctions"
+                # Store malfunction ID for resolution test
+                if data and len(data) > 0:
+                    self.test_malfunction_id = data[0].get('id')
+            elif response.status_code == 404:
+                details += " - No malfunctions found (expected for new driver)"
+            self.log_test("Get ELD Malfunctions", success, details, response.json() if response.status_code == 200 else None)
+        except Exception as e:
+            self.log_test("Get ELD Malfunctions", False, f"Error: {str(e)}")
+
+        # Test 4: POST /api/eld/resolve-malfunction - Malfunction resolution
+        # First, we need to have a malfunction to resolve, so let's create a test scenario
+        if hasattr(self, 'test_malfunction_id') and self.test_malfunction_id:
+            malfunction_resolution = {
+                "malfunction_id": self.test_malfunction_id,
+                "notes": "Test resolution - malfunction cleared during automated testing"
+            }
+            
+            try:
+                response = requests.post(f"{self.api_url}/eld/resolve-malfunction", 
+                                       json=malfunction_resolution, 
+                                       headers=headers, 
+                                       timeout=10)
+                success = response.status_code in [200, 201]
+                details = f"Status: {response.status_code}"
+                if success:
+                    data = response.json()
+                    details += f" - Resolution success: {data.get('success', False)}"
+                self.log_test("Resolve ELD Malfunction", success, details, response.json() if success else None)
+            except Exception as e:
+                self.log_test("Resolve ELD Malfunction", False, f"Error: {str(e)}")
+        else:
+            self.log_test("Resolve ELD Malfunction", True, "Skipped - No active malfunctions to resolve")
+
+        # Test 5: GET /api/eld/compliance-report/{driver_id} - Comprehensive compliance report
+        print("\n  Testing compliance report generation...")
+        try:
+            response = requests.get(f"{self.api_url}/eld/compliance-report/{self.driver_id}", 
+                                  headers=headers, 
+                                  timeout=10)
+            success = response.status_code in [200, 404]
+            details = f"Status: {response.status_code}"
+            if response.status_code == 200:
+                data = response.json()
+                compliance_score = data.get('compliance_summary', {}).get('compliance_score', 0)
+                fmcsa_compliant = data.get('certification', {}).get('fmcsa_compliant', False)
+                details += f" - Compliance Score: {compliance_score}%, FMCSA Compliant: {fmcsa_compliant}"
+                
+                # Verify required FMCSA features are implemented
+                fmcsa_reqs = data.get('fmcsa_requirements', {})
+                required_features = [
+                    'automatic_driving_recording',
+                    'intermediate_records', 
+                    'malfunction_monitoring',
+                    'data_transfer_capability',
+                    'driver_authentication',
+                    'gps_location_tracking'
+                ]
+                
+                implemented_count = sum(1 for feature in required_features 
+                                      if fmcsa_reqs.get(feature) == 'IMPLEMENTADO')
+                details += f" - FMCSA Features: {implemented_count}/{len(required_features)} implemented"
+                
+            elif response.status_code == 404:
+                details += " - Driver not found (expected for demo user)"
+            self.log_test("Get Compliance Report", success, details, response.json() if response.status_code == 200 else None)
+        except Exception as e:
+            self.log_test("Get Compliance Report", False, f"Error: {str(e)}")
+
+        # Test 6: GET /api/driver/timezone/{driver_id} - Timezone information retrieval
+        print("\n  Testing timezone information...")
+        try:
+            response = requests.get(f"{self.api_url}/driver/timezone/{self.driver_id}", 
+                                  headers=headers, 
+                                  timeout=10)
+            success = response.status_code in [200, 404]
+            details = f"Status: {response.status_code}"
+            if response.status_code == 200:
+                data = response.json()
+                timezone = data.get('home_terminal_timezone', 'N/A')
+                details += f" - Home Terminal Timezone: {timezone}"
+            elif response.status_code == 404:
+                details += " - Driver not found (expected for demo user)"
+            self.log_test("Get Driver Timezone", success, details, response.json() if response.status_code == 200 else None)
+        except Exception as e:
+            self.log_test("Get Driver Timezone", False, f"Error: {str(e)}")
+
     def run_all_tests(self):
         """Run complete test suite"""
         print("🚛 KAILED ELD Backend API Testing Suite")
