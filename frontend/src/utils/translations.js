@@ -1,0 +1,127 @@
+// Localization support for KAILED ELD
+export const translations = {
+  es: {
+    // Spanish (default)
+    welcome: "Bienvenido a KAILED ELD",
+    login: "LOGIN",
+    dashboard: "Dashboard ELD",
+    driven: "Driven",
+    onDuty: "On-Duty",
+    weekly: "70 hora/8",
+    offDuty: "OFF DUTY",
+    onDutyBtn: "ON DUTY",
+    sleeper: "SLEEPER",
+    driving: "DRIVING",
+    personalUse: "PERSONAL USE",
+    summary: "Resumen HOS",
+    locations: "Ubicaciones",
+    settings: "Ajustes",
+    vehicleInfo: "Información del Vehículo",
+    bluetoothSetup: "Configurar Bluetooth OBD-II",
+    emailDot: "Email DOT",
+    restRequired: "Rest obligatori en:",
+    possibleViolation: "Possible infracció en:",
+    currentLocation: "Ubicación Actual",
+    gpsStatus: "Estado del GPS",
+    userProfile: "Perfil del Usuario",
+    appSettings: "Configuración de la App",
+    language: "Idioma",
+    units: "Unidades",
+    logout: "Cerrar Sesión"
+  },
+  en: {
+    // English
+    welcome: "Welcome to KAILED ELD",
+    login: "LOGIN",
+    dashboard: "ELD Dashboard", 
+    driven: "Driven",
+    onDuty: "On-Duty",
+    weekly: "70 hour/8",
+    offDuty: "OFF DUTY",
+    onDutyBtn: "ON DUTY",
+    sleeper: "SLEEPER",
+    driving: "DRIVING",
+    personalUse: "PERSONAL USE",
+    summary: "HOS Summary",
+    locations: "Locations",
+    settings: "Settings",
+    vehicleInfo: "Vehicle Information",
+    bluetoothSetup: "Configure Bluetooth OBD-II",
+    emailDot: "Email DOT",
+    restRequired: "Rest required in:",
+    possibleViolation: "Possible violation in:",
+    currentLocation: "Current Location",
+    gpsStatus: "GPS Status",
+    userProfile: "User Profile",
+    appSettings: "App Settings",
+    language: "Language",
+    units: "Units",
+    logout: "Sign Out"
+  },
+  "pt-br": {
+    // Portuguese (Brazil)
+    welcome: "Bem-vindo ao KAILED ELD",
+    login: "ENTRAR",
+    dashboard: "Painel ELD",
+    driven: "Dirigindo",
+    onDuty: "Em Serviço",
+    weekly: "70 horas/8",
+    offDuty: "FORA DE SERVIÇO",
+    onDutyBtn: "EM SERVIÇO",
+    sleeper: "DESCANSO",
+    driving: "DIRIGINDO",
+    personalUse: "USO PESSOAL",
+    summary: "Resumo HOS",
+    locations: "Localizações",
+    settings: "Configurações",
+    vehicleInfo: "Informações do Veículo",
+    bluetoothSetup: "Configurar Bluetooth OBD-II",
+    emailDot: "Email DOT",
+    restRequired: "Descanso obrigatório em:",
+    possibleViolation: "Possível infração em:",
+    currentLocation: "Localização Atual",
+    gpsStatus: "Status do GPS",
+    userProfile: "Perfil do Usuário",
+    appSettings: "Configurações do App",
+    language: "Idioma",
+    units: "Unidades",
+    logout: "Sair"
+  },
+  fr: {
+    // French
+    welcome: "Bienvenue sur KAILED ELD",
+    login: "CONNEXION",
+    dashboard: "Tableau de Bord ELD",
+    driven: "Conduite",
+    onDuty: "En Service",
+    weekly: "70 heures/8",
+    offDuty: "HORS SERVICE",
+    onDutyBtn: "EN SERVICE",
+    sleeper: "REPOS",
+    driving: "CONDUITE",
+    personalUse: "USAGE PERSONNEL",
+    summary: "Résumé HOS",
+    locations: "Emplacements",
+    settings: "Paramètres",
+    vehicleInfo: "Informations Véhicule",
+    bluetoothSetup: "Configurer Bluetooth OBD-II",
+    emailDot: "Email DOT",
+    restRequired: "Repos requis dans:",
+    possibleViolation: "Violation possible dans:",
+    currentLocation: "Position Actuelle",
+    gpsStatus: "État GPS",
+    userProfile: "Profil Utilisateur",
+    appSettings: "Paramètres App",
+    language: "Langue",
+    units: "Unités",
+    logout: "Se Déconnecter"
+  }
+};
+
+export const useTranslation = (language = 'es') => {
+  const t = (key) => {
+    return translations[language]?.[key] || translations['es'][key] || key;
+  };
+
+  return { t };
+};
