@@ -406,6 +406,16 @@ const Dashboard = () => {
         onClose={() => setShowEmailModal(false)}
         user={user}
       />
+
+      {/* Bluetooth Setup Modal */}
+      <BluetoothSetup 
+        isOpen={showBluetoothSetup}
+        onClose={() => setShowBluetoothSetup(false)}
+        onConnect={(device) => {
+          console.log('Connected to:', device.name);
+          setVehicleConnected(true);
+        }}
+      />
     </div>
   );
 };
