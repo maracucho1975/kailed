@@ -82,6 +82,8 @@ const Dashboard = () => {
   const [showBluetoothSetup, setShowBluetoothSetup] = useState(false);
   const [vehicleConnected, setVehicleConnected] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [malfunctions, setMalfunctions] = useState([]);
+  const [complianceScore, setComplianceScore] = useState(100);
 
   useEffect(() => {
     // Update time every minute
