@@ -200,7 +200,7 @@ const Dashboard = () => {
             </button>
             <button 
               onClick={() => handleNavigate('vehicle')}
-              className="mr-4 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="mr-4 p-2 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
               title="Información del Vehículo"
             >
               <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
