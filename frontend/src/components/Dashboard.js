@@ -312,9 +312,12 @@ const Dashboard = () => {
                 </div>
               )}
             </div>
-            <div className="text-xs text-gray-500">
-              ELD Certificado
-            </div>
+            <button
+              onClick={() => handleNavigate('compliance')}
+              className="text-xs text-blue-600 hover:text-blue-700 transition-colors font-medium"
+            >
+              Ver Detalles →
+            </button>
           </div>
         </div>
         
