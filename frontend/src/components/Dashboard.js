@@ -5,6 +5,8 @@ import EmailReportModal from './EmailReportModal';
 import ResumenScreen from './ResumenScreen';
 import UbicacionesScreen from './UbicacionesScreen';
 import AjustesScreen from './AjustesScreen';
+import VehicleScreen from './VehicleScreen';
+import BluetoothSetup from './BluetoothSetup';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
