@@ -172,10 +172,31 @@ const Dashboard = () => {
             />
           </div>
           <div className="flex items-center text-green-600">
-            <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-              <circle cx="10" cy="10" r="3"/>
-            </svg>
-            <span className="text-sm font-medium">GPS</span>
+            <button 
+              onClick={() => setShowBluetoothSetup(true)}
+              className="mr-4 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              title="Configurar Bluetooth OBD-II"
+            >
+              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+              </svg>
+            </button>
+            <button 
+              onClick={() => handleNavigate('vehicle')}
+              className="mr-4 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              title="Información del Vehículo"
+            >
+              <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3z"/>
+              </svg>
+            </button>
+            <div className="flex items-center">
+              <div className={`w-3 h-3 rounded mr-2 ${vehicleConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
+              <span className="text-sm font-medium">
+                {vehicleConnected ? 'OBD-II' : 'Desconectado'}
+              </span>
+            </div>
           </div>
         </div>
       </div>
