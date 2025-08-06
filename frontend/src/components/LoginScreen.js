@@ -7,7 +7,9 @@ const LoginScreen = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [currentLang, setCurrentLang] = useState('es');
   const { login } = useAuth();
+  const { t } = useTranslation(currentLang);
 
   const handleLogin = async (e) => {
     e.preventDefault();
