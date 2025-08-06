@@ -79,6 +79,8 @@ const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [currentScreen, setCurrentScreen] = useState('home');
+  const [showBluetoothSetup, setShowBluetoothSetup] = useState(false);
+  const [vehicleConnected, setVehicleConnected] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
