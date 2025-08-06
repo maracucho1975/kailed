@@ -430,14 +430,118 @@ async def get_vehicle_info(driver_id: str, current_user = Depends(get_current_us
     
     raise HTTPException(status_code=404, detail="Información del vehículo no encontrada")
 
+# FMCSA Compliance - Automatic Driving Time Recording
 @api_router.post("/vehicle/live-data", response_model=VehicleLiveData)
 async def save_vehicle_live_data(live_data: VehicleLiveData, current_user = Depends(get_current_user)):
     db = get_firestore_client()
     live_data.driver_id = current_user['uid']
     
+    # FMCSA Requirement: Auto-detect driving based on vehicle speed
+    live_data.is_driving = live_data.speed > 3.0  # 3 mph threshold for driving
+    
+    # Auto-update driver status if vehicle is driving
+    if live_data.is_driving:
+        await auto_update_driving_status(current_user['uid'], live_data)
+    
     doc_ref = db.collection('vehicle_live_data').document(live_data.id)
     doc_ref.set(live_data.dict())
+    
+    # Check for malfunctions
+    await check_engine_sync_malfunction(current_user['uid'], live_data)
+    
     return live_data
+
+async def auto_update_driving_status(driver_id: str, vehicle_data: VehicleLiveData):
+    """FMCSA Requirement: Automatically record driving time when vehicle is in motion"""
+    db = get_firestore_client()
+    
+    # Get current driver status
+    current_logs = db.collection('hos_logs').where('driver_id', '==', driver_id)\
+                     .order_by('timestamp', direction='DESCENDING').limit(1)
+    
+    latest_log = None
+    for doc in current_logs.stream():
+        latest_log = doc.to_dict()
+        break
+    
+    # If vehicle is driving and driver status is not 'driving', auto-update
+    if vehicle_data.is_driving and (not latest_log or latest_log['status'] != 'driving'):
+        new_log = HOSLog(
+            driver_id=driver_id,
+            status='driving',
+            timestamp=datetime.utcnow(),
+            location=f"{vehicle_data.latitude},{vehicle_data.longitude}" if vehicle_data.latitude else None,
+            odometer=vehicle_data.odometer,
+            notes="Auto-generated: Vehicle movement detected"
+        )
+        
+        db.collection('hos_logs').document(new_log.id).set(new_log.dict())
+        
+        # Log malfunction if driver didn't manually change status
+        malfunction = ELDMalfunction(
+            driver_id=driver_id,
+            malfunction_type="data_diagnostic", 
+            description="Driver status automatically changed to driving due to vehicle movement",
+            detected_at=datetime.utcnow(),
+            status="resolved"
+        )
+        db.collection('eld_malfunctions').document(malfunction.id).set(malfunction.dict())
+
+async def check_engine_sync_malfunction(driver_id: str, vehicle_data: VehicleLiveData):
+    """FMCSA Requirement: Monitor engine synchronization"""
+    db = get_firestore_client()
+    
+    # Check if we're receiving consistent data
+    five_minutes_ago = datetime.utcnow() - timedelta(minutes=5)
+    recent_data = db.collection('vehicle_live_data')\
+                    .where('driver_id', '==', driver_id)\
+                    .where('timestamp', '>=', five_minutes_ago)\
+                    .stream()
+    
+    data_count = sum(1 for _ in recent_data)
+    
+    # If no data in 5 minutes while engine should be running, log malfunction
+    if data_count == 0 and vehicle_data.rpm > 0:
+        malfunction = ELDMalfunction(
+            driver_id=driver_id,
+            malfunction_type="engine_sync",
+            description="ELD not receiving engine data for over 5 minutes",
+            detected_at=datetime.utcnow()
+        )
+        db.collection('eld_malfunctions').document(malfunction.id).set(malfunction.dict())
+
+# FMCSA Requirement: Intermediate Records (hourly)
+@api_router.post("/hos/intermediate-record")
+async def create_intermediate_record(current_user = Depends(get_current_user)):
+    """Auto-generate intermediate record every hour if no status change"""
+    db = get_firestore_client()
+    driver_id = current_user['uid']
+    
+    # Get latest vehicle data
+    latest_vehicle_data = await get_vehicle_live_data(driver_id, current_user)
+    
+    # Get current status
+    current_status_data = await get_current_status(driver_id, current_user)
+    
+    intermediate_record = IntermediateRecord(
+        driver_id=driver_id,
+        timestamp=datetime.utcnow(),
+        current_status=current_status_data.get('current_status', 'off_duty'),
+        location_lat=latest_vehicle_data.get('latitude') if isinstance(latest_vehicle_data, dict) else None,
+        location_lng=latest_vehicle_data.get('longitude') if isinstance(latest_vehicle_data, dict) else None,
+        odometer=latest_vehicle_data.get('odometer', 0) if isinstance(latest_vehicle_data, dict) else 0,
+        engine_hours=latest_vehicle_data.get('engine_hours', 0) if isinstance(latest_vehicle_data, dict) else 0,
+        auto_generated=True
+    )
+    
+    db.collection('intermediate_records').document(intermediate_record.id).set(intermediate_record.dict())
+    
+    return {
+        "success": True,
+        "message": "Registro intermedio creado",
+        "record_id": intermediate_record.id,
+        "timestamp": intermediate_record.timestamp
+    }
 
 @api_router.get("/vehicle/{driver_id}/live-data")
 async def get_vehicle_live_data(driver_id: str, current_user = Depends(get_current_user)):
