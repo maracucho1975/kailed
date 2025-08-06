@@ -16,6 +16,7 @@ class KailedELDTester:
         self.api_url = f"{base_url}/api"
         self.token = None
         self.driver_id = None
+        self.test_malfunction_id = None
         self.tests_run = 0
         self.tests_passed = 0
         self.test_results = []
