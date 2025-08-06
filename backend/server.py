@@ -384,6 +384,72 @@ class VehicleLiveData(BaseModel):
     voltage: float
     engine_hours: float
 
+# Vehicle Information endpoints
+@api_router.post("/vehicle", response_model=VehicleInfo)
+async def create_vehicle_info(vehicle: VehicleInfo, current_user = Depends(get_current_user)):
+    db = get_firestore_client()
+    vehicle.driver_id = current_user['uid']
+    
+    doc_ref = db.collection('vehicles').document(vehicle.id)
+    doc_ref.set(vehicle.dict())
+    return vehicle
+
+@api_router.get("/vehicle/{driver_id}", response_model=VehicleInfo)
+async def get_vehicle_info(driver_id: str, current_user = Depends(get_current_user)):
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    vehicles_ref = db.collection('vehicles').where('driver_id', '==', driver_id).limit(1)
+    
+    for doc in vehicles_ref.stream():
+        return VehicleInfo(**doc.to_dict())
+    
+    raise HTTPException(status_code=404, detail="Información del vehículo no encontrada")
+
+@api_router.post("/vehicle/live-data", response_model=VehicleLiveData)
+async def save_vehicle_live_data(live_data: VehicleLiveData, current_user = Depends(get_current_user)):
+    db = get_firestore_client()
+    live_data.driver_id = current_user['uid']
+    
+    doc_ref = db.collection('vehicle_live_data').document(live_data.id)
+    doc_ref.set(live_data.dict())
+    return live_data
+
+@api_router.get("/vehicle/{driver_id}/live-data")
+async def get_vehicle_live_data(driver_id: str, current_user = Depends(get_current_user)):
+    if driver_id != current_user['uid']:
+        raise HTTPException(status_code=403, detail="Acceso denegado")
+    
+    db = get_firestore_client()
+    
+    # Get latest live data (last 5 minutes)
+    five_minutes_ago = datetime.utcnow() - timedelta(minutes=5)
+    data_ref = db.collection('vehicle_live_data')\
+                 .where('driver_id', '==', driver_id)\
+                 .where('timestamp', '>=', five_minutes_ago)\
+                 .order_by('timestamp', direction='DESCENDING')\
+                 .limit(1)
+    
+    for doc in data_ref.stream():
+        return doc.to_dict()
+    
+    # Return simulated data if no recent data
+    return {
+        "odometer": 234567.8,
+        "speed": 0,
+        "rpm": 0,
+        "fuel_level": 68,
+        "engine_temp": 190,
+        "oil_pressure": 42,
+        "voltage": 13.8,
+        "engine_hours": 12847.5,
+        "timestamp": datetime.utcnow().isoformat()
+    }
+
+# Include the router in the main app
+app.include_router(api_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
