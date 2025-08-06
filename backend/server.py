@@ -561,7 +561,7 @@ async def get_vehicle_live_data(driver_id: str, current_user = Depends(get_curre
     for doc in data_ref.stream():
         return doc.to_dict()
     
-    # Return simulated data if no recent data
+    # Return simulated data if no recent data with GPS coordinates
     return {
         "odometer": 234567.8,
         "speed": 0,
@@ -571,6 +571,9 @@ async def get_vehicle_live_data(driver_id: str, current_user = Depends(get_curre
         "oil_pressure": 42,
         "voltage": 13.8,
         "engine_hours": 12847.5,
+        "latitude": 40.7589,  # NYC coordinates as example
+        "longitude": -73.9851,
+        "is_driving": False,
         "timestamp": datetime.utcnow().isoformat()
     }
 
