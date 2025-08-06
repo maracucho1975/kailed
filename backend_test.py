@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 import uuid
 
 class KailedELDTester:
-    def __init__(self, base_url="https://15a35f94-6f88-4f3d-be09-d0632e34b449.preview.emergentagent.com"):
+    def __init__(self, base_url="https://d9f5a3ab-a5c4-47c6-9709-88b8010ca380.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.token = None
