@@ -358,8 +358,31 @@ async def get_email_history(driver_id: str, current_user = Depends(get_current_u
     emails = [doc.to_dict() for doc in emails_ref.stream()]
     return emails
 
-# Include the router in the main app
-app.include_router(api_router)
+# Vehicle Information Models
+class VehicleInfo(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    driver_id: str
+    vin: str
+    make: str
+    model: str
+    year: int
+    engine: Optional[str] = None
+    transmission: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class VehicleLiveData(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    vehicle_id: str
+    driver_id: str
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    odometer: float
+    speed: float
+    rpm: float
+    fuel_level: float
+    engine_temp: float
+    oil_pressure: float
+    voltage: float
+    engine_hours: float
 
 app.add_middleware(
     CORSMiddleware,
