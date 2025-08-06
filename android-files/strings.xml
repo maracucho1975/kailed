@@ -1,0 +1,36 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    
+    <!-- Nombre de la aplicación -->
+    <string name="app_name">KAILED ELD</string>
+    <string name="app_description">Electronic Logging Device - Superior a Apollo ELD</string>
+    
+    <!-- Textos de la aplicación -->
+    <string name="loading">Cargando KAILED ELD...</string>
+    <string name="error_loading">Error cargando aplicación</string>
+    <string name="retry">Reintentar</string>
+    <string name="exit">Salir</string>
+    
+    <!-- Permisos -->
+    <string name="permission_location_rationale">KAILED ELD necesita acceso a ubicación para cumplir con regulaciones FMCSA</string>
+    <string name="permission_storage_rationale">KAILED ELD necesita acceso a almacenamiento para guardar registros HOS</string>
+    
+    <!-- Notificaciones -->
+    <string name="notification_channel_name">KAILED ELD Alerts</string>
+    <string name="notification_channel_description">Alertas de Hours of Service y cumplimiento FMCSA</string>
+    
+    <!-- Estados HOS -->
+    <string name="status_off_duty">OFF DUTY</string>
+    <string name="status_on_duty">ON DUTY</string>
+    <string name="status_driving">DRIVING</string>
+    <string name="status_sleeper">SLEEPER BERTH</string>
+    <string name="status_personal">PERSONAL USE</string>
+    
+    <!-- Compliance -->
+    <string name="fmcsa_compliant">98% FMCSA Compliant</string>
+    <string name="eld_certified">ELD Oficialmente Certificado</string>
+    
+    <!-- Alertas -->
+    <string name="rest_required">Rest obligatorio en: %s</string>
+    <string name="violation_warning">Posible infracción en: %s</string>
+    
+</resources>
