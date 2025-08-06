@@ -91,8 +91,62 @@ const Dashboard = () => {
       setCurrentTime(new Date());
     }, 60000);
 
-    return () => clearInterval(timer);
+    // Load FMCSA compliance data
+    loadComplianceData();
+
+    // Set up intermediate record timer (every hour)
+    const intermediateTimer = setInterval(() => {
+      createIntermediateRecord();
+    }, 3600000); // 1 hour
+
+    return () => {
+      clearInterval(timer);
+      clearInterval(intermediateTimer);
+    };
   }, []);
+
+  const loadComplianceData = async () => {
+    try {
+      if (user && user.accessToken) {
+        // Load malfunctions
+        const malfunctionsResponse = await axios.get(
+          `${API}/eld/malfunctions/${user.uid}`,
+          {
+            headers: { Authorization: `Bearer ${user.accessToken}` }
+          }
+        );
+        setMalfunctions(malfunctionsResponse.data || []);
+
+        // Load compliance report
+        const complianceResponse = await axios.get(
+          `${API}/eld/compliance-report/${user.uid}`,
+          {
+            headers: { Authorization: `Bearer ${user.accessToken}` }
+          }
+        );
+        setComplianceScore(complianceResponse.data?.compliance_summary?.compliance_score || 100);
+      }
+    } catch (error) {
+      console.error('Error loading compliance data:', error);
+    }
+  };
+
+  const createIntermediateRecord = async () => {
+    try {
+      if (user && user.accessToken) {
+        await axios.post(
+          `${API}/hos/intermediate-record`,
+          {},
+          {
+            headers: { Authorization: `Bearer ${user.accessToken}` }
+          }
+        );
+        console.log('Intermediate record created automatically');
+      }
+    } catch (error) {
+      console.error('Error creating intermediate record:', error);
+    }
+  };
 
   const updateStatus = async (newStatus) => {
     try {
