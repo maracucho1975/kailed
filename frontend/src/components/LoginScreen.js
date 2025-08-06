@@ -37,6 +37,30 @@ const LoginScreen = () => {
             className="w-64 h-32 object-contain"
           />
         </div>
+
+        {/* Language Selector */}
+        <div className="flex justify-center mb-6">
+          <div className="flex space-x-2">
+            {[
+              { code: 'es', flag: '🇪🇸', name: 'ES' },
+              { code: 'en', flag: '🇺🇸', name: 'EN' },
+              { code: 'pt-br', flag: '🇧🇷', name: 'PT' },
+              { code: 'fr', flag: '🇫🇷', name: 'FR' }
+            ].map((lang) => (
+              <button
+                key={lang.code}
+                onClick={() => setCurrentLang(lang.code)}
+                className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                  currentLang === lang.code
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                }`}
+              >
+                {lang.flag} {lang.name}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
