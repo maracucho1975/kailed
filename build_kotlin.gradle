@@ -1,0 +1,123 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.kailed.eld'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kailed.eld"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // Configuración específica para ELD
+        manifestPlaceholders = [
+            APP_NAME: "KAILED ELD",
+            APP_DESCRIPTION: "Electronic Logging Device - 98% FMCSA Compliant"
+        ]
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            // Configuraciones de release para ELD
+            debuggable false
+            zipAlignEnabled true
+            shrinkResources false
+            
+            // Signing config (opcional - para producción)
+            // signingConfig signingConfigs.release
+        }
+        debug {
+            debuggable true
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+    
+    // Configuraciones adicionales para APK
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libjsc.so'
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/LICENSE.txt'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/NOTICE.txt'
+    }
+    
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    
+    buildFeatures {
+        viewBinding true
+        dataBinding false
+    }
+}
+
+dependencies {
+    // Kotlin
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.10'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    
+    // Dependencias básicas de Android
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.10.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    
+    // WebView y JavaScript
+    implementation 'androidx.webkit:webkit:1.8.0'
+    
+    // Para GPS y ubicación (ELD requirement)
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+    implementation 'com.google.android.gms:play-services-maps:18.2.0'
+    
+    // Para manejo de permisos
+    implementation 'androidx.activity:activity-ktx:1.8.1'
+    implementation 'androidx.fragment:fragment-ktx:1.6.2'
+    
+    // Para notificaciones HOS (FMCSA requirement)
+    implementation 'androidx.work:work-runtime-ktx:2.8.1'
+    
+    // Para almacenamiento local de datos HOS
+    implementation 'androidx.room:room-runtime:2.6.0'
+    implementation 'androidx.room:room-ktx:2.6.0'
+    
+    // JSON parsing para datos HOS
+    implementation 'com.google.code.gson:gson:2.10.1'
+    
+    // Networking (para reportes DOT)
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    
+    // Testing
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-web:3.5.1'
+}
+
+// Configuración adicional para Kotlin
+kotlin {
+    jvmToolchain(8)
+}
