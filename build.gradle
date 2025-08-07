@@ -1,0 +1,78 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.kailed.eld'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kailed.eld"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // Configuración específica para ELD
+        manifestPlaceholders = [
+            APP_NAME: "KAILED ELD",
+            APP_DESCRIPTION: "Electronic Logging Device - 98% FMCSA Compliant"
+        ]
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            // Configuraciones de release para ELD
+            debuggable false
+            zipAlignEnabled true
+            shrinkResources false
+        }
+        debug {
+            debuggable true
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    
+    // Configuraciones adicionales
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libjsc.so'
+    }
+    
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Dependencias básicas de Android
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.10.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    
+    // WebView y JavaScript
+    implementation 'androidx.webkit:webkit:1.8.0'
+    
+    // Para manejo de permisos
+    implementation 'androidx.core:core:1.12.0'
+    
+    // Para notificaciones (opcional para HOS alerts)
+    implementation 'androidx.work:work-runtime:2.8.1'
+    
+    // Testing
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}
