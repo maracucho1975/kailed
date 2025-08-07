@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KAILED ELD</string>
+    <string name="app_description">Electronic Logging Device - 98% FMCSA Compliant</string>
+    <string name="loading_message">Cargando KAILED ELD...</string>
+    <string name="error_loading">Error cargando aplicación</string>
+    <string name="hos_logged">HOS registrado exitosamente</string>
+    <string name="gps_active">GPS activo</string>
+    <string name="compliance_status">98% FMCSA Compliant</string>
+</resources>
