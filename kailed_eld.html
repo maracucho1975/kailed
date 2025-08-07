@@ -479,9 +479,10 @@
             
             currentStatus = status;
             
-            // Vibración Android
+            // Vibración y guardado Android
             if (typeof KailedAndroid !== 'undefined') {
                 KailedAndroid.vibrate();
+                KailedAndroid.saveHosData(JSON.stringify(logEntry));
             }
             
             const statusNames = {
