@@ -575,6 +575,10 @@
             }
             
             currentStatus = status;
+            hosData.lastStatusChange = new Date().toISOString();
+            
+            // Update clocks immediately when status changes
+            updateHOSClocks();
             
             // Vibración y guardado Android
             if (typeof KailedAndroid !== 'undefined') {
