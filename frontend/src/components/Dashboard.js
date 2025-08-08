@@ -164,6 +164,30 @@ const Dashboard = () => {
     }
   };
 
+  // Get current GPS position
+  const getCurrentPosition = () => {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        resolve({ latitude: 0, longitude: 0 });
+        return;
+      }
+      
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          resolve({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          });
+        },
+        (error) => {
+          console.error('Error getting location:', error);
+          resolve({ latitude: 0, longitude: 0 });
+        },
+        { timeout: 10000, enableHighAccuracy: true }
+      );
+    });
+  };
+
   // Pre Trip Functions
   const startPreTrip = () => {
     if (pretripInProgress) return;
