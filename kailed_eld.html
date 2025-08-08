@@ -500,8 +500,56 @@
             drivenToday: 3.75,
             onDutyToday: 8.45,
             weeklyTotal: 56.93,
-            lastStatusChange: new Date().toISOString()
+            lastStatusChange: new Date().toISOString(),
+            startTime: new Date().toISOString()
         };
+
+        // Update HOS clocks in real time
+        function updateHOSClocks() {
+            const now = new Date();
+            const startTime = new Date(hosData.lastStatusChange);
+            const elapsedHours = (now - startTime) / (1000 * 60 * 60);
+            
+            // Update driven time if status is 'drive'
+            if (currentStatus === 'drive') {
+                hosData.drivenToday += elapsedHours / 3600; // Convert to hours
+            }
+            
+            // Update on-duty time if status is not 'off' or 'sleep'
+            if (currentStatus !== 'off' && currentStatus !== 'sleep') {
+                hosData.onDutyToday += elapsedHours / 3600;
+                hosData.weeklyTotal += elapsedHours / 3600;
+            }
+            
+            // Update display
+            document.getElementById('drivenClock').textContent = formatHours(hosData.drivenToday) + 'h';
+            document.getElementById('onDutyClock').textContent = formatHours(hosData.onDutyToday) + 'h';
+            document.getElementById('weeklyClock').textContent = formatHours(hosData.weeklyTotal) + 'h';
+            
+            // Update subtexts with remaining time
+            const drivenRemaining = Math.max(0, 11 - hosData.drivenToday);
+            const onDutyRemaining = Math.max(0, 14 - hosData.onDutyToday); 
+            const weeklyRemaining = Math.max(0, 70 - hosData.weeklyTotal);
+            
+            document.getElementById('drivenSubtext').innerHTML = 
+                `🔵 ${formatHoursMinutes(hosData.drivenToday)} • ${formatHoursMinutes(drivenRemaining)} rest`;
+            document.getElementById('onDutySubtext').innerHTML = 
+                `🟠 ${formatHoursMinutes(hosData.onDutyToday)} • ${formatHoursMinutes(onDutyRemaining)} rest`;
+            document.getElementById('weeklySubtext').innerHTML = 
+                `🟣 ${formatHoursMinutes(hosData.weeklyTotal)} • ${formatHoursMinutes(weeklyRemaining)} rest`;
+        }
+
+        // Format hours as integer
+        function formatHours(hours) {
+            return Math.floor(hours);
+        }
+        
+        // Format hours and minutes  
+        function formatHoursMinutes(hours) {
+            const h = Math.floor(hours);
+            const m = Math.floor((hours - h) * 60);
+            return `${h}h ${m.toString().padStart(2, '0')}m`;
+        }
 
         // Show splash, then dashboard
         setTimeout(() => {
