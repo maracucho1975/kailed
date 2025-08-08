@@ -555,7 +555,11 @@
         setTimeout(() => {
             document.getElementById('splash').style.display = 'none';
             document.getElementById('dashboard').style.display = 'block';
+            updateHOSClocks(); // Initial update
             startAutomaticLogging();
+            
+            // Update clocks every 30 seconds
+            setInterval(updateHOSClocks, 30000);
         }, 3000);
         
         function setStatus(status) {
