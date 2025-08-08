@@ -780,6 +780,13 @@
             hosData.onDutyToday += 0.25; // 15 minutes = 0.25 hours
             updateHOSClocks();
         }
+        
+        function resetPreTrip() {
+            pretripCompleted = false;
+            pretripInProgress = false;
+            document.getElementById('startPretripBtn').textContent = '🚀 INICIAR PRE TRIP';
+            document.getElementById('startPretripBtn').disabled = false;
+        }
 
         // Show splash, then dashboard
         setTimeout(() => {
