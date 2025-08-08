@@ -615,6 +615,12 @@
             lastStatusChange: new Date().toISOString(),
             startTime: new Date().toISOString()
         };
+        
+        // Pre Trip variables
+        let pretripTimer = null;
+        let pretripTimeLeft = 900; // 15 minutes in seconds
+        let pretripInProgress = false;
+        let pretripCompleted = false;
 
         // Update HOS clocks in real time
         function updateHOSClocks() {
