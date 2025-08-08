@@ -793,6 +793,16 @@
         }, 3000);
         
         function setStatus(status) {
+            // Check if trying to drive without Pre Trip
+            if (status === 'drive' && !pretripCompleted) {
+                if (typeof KailedAndroid !== 'undefined') {
+                    KailedAndroid.showToast('❌ Debe completar Pre Trip Inspection antes de conducir');
+                } else {
+                    alert('❌ Debe completar Pre Trip Inspection antes de conducir');
+                }
+                return;
+            }
+            
             // Reset all buttons
             document.getElementById('off').className = 'btn btn-inactive';
             document.getElementById('on').className = 'btn btn-inactive';
@@ -800,6 +810,10 @@
             // Activate selected button
             if (status === 'off') {
                 document.getElementById('off').className = 'btn btn-active';
+                // Reset pretrip when going off duty
+                if (pretripCompleted) {
+                    resetPreTrip();
+                }
             } else if (status === 'on') {
                 document.getElementById('on').className = 'btn btn-active';
             }
