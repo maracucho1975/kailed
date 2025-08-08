@@ -164,6 +164,78 @@ const Dashboard = () => {
     }
   };
 
+  // Pre Trip Functions
+  const startPreTrip = () => {
+    if (pretripInProgress) return;
+    
+    setPretripInProgress(true);
+    setPretripTimeLeft(900); // Reset to 15 minutes
+    setCurrentStatus('on_duty'); // Automatically set to on duty
+    
+    // Start timer
+    const timer = setInterval(() => {
+      setPretripTimeLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    
+    console.log('🔧 Pre Trip Inspection iniciado');
+  };
+
+  const toggleChecklistItem = (itemId) => {
+    setPretripChecklist(prev => 
+      prev.map(item => 
+        item.id === itemId 
+          ? { ...item, checked: !item.checked }
+          : item
+      )
+    );
+  };
+
+  const completePreTrip = async () => {
+    if (!pretripInProgress) return;
+    
+    setPretripInProgress(false);
+    setPretripCompleted(true);
+    
+    // Reset checklist
+    setPretripChecklist(prev => 
+      prev.map(item => ({ ...item, checked: false }))
+    );
+    
+    // Log completion
+    const pretripLog = {
+      timestamp: new Date().toISOString(),
+      type: 'pretrip_completed',
+      duration_minutes: Math.ceil((900 - pretripTimeLeft) / 60),
+      driver_id: user.uid,
+      location: await getCurrentPosition()
+    };
+    
+    try {
+      await axios.post(`${API}/hos/log`, pretripLog);
+      console.log('✅ Pre Trip Inspection completado:', pretripLog);
+    } catch (error) {
+      console.error('Error logging Pre Trip:', error);
+    }
+    
+    // Add 15 minutes to on-duty time
+    setStatusData(prev => ({
+      ...prev,
+      on_duty_time_today: prev.on_duty_time_today + 0.25
+    }));
+  };
+
+  const resetPreTrip = () => {
+    setPretripCompleted(false);
+    setPretripInProgress(false);
+    setPretripTimeLeft(900);
+  };
+
   const updateStatus = async (newStatus) => {
     try {
       setCurrentStatus(newStatus);
