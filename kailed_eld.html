@@ -224,7 +224,71 @@
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
             gap: 8px;
-            margin-bottom: 100px;
+            margin: 16px 0;
+        }
+
+        .pretrip-section {
+            background: linear-gradient(135deg, #10b981, #059669);
+            margin: 20px -20px;
+            padding: 20px;
+            color: white;
+            border-radius: 12px;
+        }
+
+        .pretrip-timer {
+            display: none;
+            background: white;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .checklist {
+            margin-top: 15px;
+        }
+
+        .checklist-item {
+            background: rgba(255,255,255,0.1);
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .checklist-item.checked {
+            background: rgba(255,255,255,0.3);
+            text-decoration: line-through;
+        }
+
+        .pretrip-btn {
+            background: #ffffff;
+            color: #065f46;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .pretrip-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .pretrip-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
         
         .grid3 .btn {
