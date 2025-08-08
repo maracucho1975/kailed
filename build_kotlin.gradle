@@ -88,6 +88,12 @@ dependencies {
     // WebView y JavaScript
     implementation 'androidx.webkit:webkit:1.8.0'
     
+    // Firebase BOM - manages all Firebase versions
+    implementation platform('com.google.firebase:firebase-bom:32.7.0')
+    implementation 'com.google.firebase:firebase-auth-ktx'
+    implementation 'com.google.firebase:firebase-firestore-ktx'
+    implementation 'com.google.firebase:firebase-analytics-ktx'
+    
     // Para GPS y ubicación (ELD requirement)
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation 'com.google.android.gms:play-services-maps:18.2.0'
