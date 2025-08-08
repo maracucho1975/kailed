@@ -542,6 +542,84 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Pre Trip Inspection Section */}
+        <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-4 mb-6 text-white shadow-lg">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className="text-lg font-bold flex items-center">
+                🔧 Pre Trip Inspection
+              </h3>
+              <p className="text-green-100 text-sm">
+                Inspección obligatoria de 15 min antes de conducir
+              </p>
+            </div>
+            {pretripCompleted && (
+              <div className="text-right">
+                <div className="text-green-200 text-xs">✅ Completado</div>
+              </div>
+            )}
+          </div>
+          
+          {/* Timer (only show when in progress) */}
+          {pretripInProgress && (
+            <div className="bg-white bg-opacity-20 rounded-lg p-3 mb-3">
+              <div className="text-center">
+                <div className="text-xl font-bold">
+                  ⏱️ Tiempo restante: {Math.floor(pretripTimeLeft / 60)}:{(pretripTimeLeft % 60).toString().padStart(2, '0')}
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {/* Checklist (only show when in progress) */}
+          {pretripInProgress && (
+            <div className="space-y-2 mb-4">
+              {pretripChecklist.map(item => (
+                <div
+                  key={item.id}
+                  onClick={() => toggleChecklistItem(item.id)}
+                  className={`flex items-center p-2 rounded-lg cursor-pointer transition-all ${
+                    item.checked 
+                      ? 'bg-white bg-opacity-30 line-through' 
+                      : 'bg-white bg-opacity-10 hover:bg-opacity-20'
+                  }`}
+                >
+                  <span className="text-sm">{item.text}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {/* Action Buttons */}
+          {!pretripInProgress && !pretripCompleted && (
+            <button
+              onClick={startPreTrip}
+              className="w-full bg-white text-green-600 py-3 px-4 rounded-lg font-bold hover:bg-green-50 transition-all"
+            >
+              🚀 INICIAR PRE TRIP
+            </button>
+          )}
+          
+          {pretripInProgress && (
+            <button
+              onClick={completePreTrip}
+              disabled={pretripTimeLeft > 0 && pretripChecklist.filter(item => item.checked).length < pretripChecklist.length}
+              className="w-full bg-white text-green-600 py-3 px-4 rounded-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-50 transition-all"
+            >
+              ✅ COMPLETAR INSPECCIÓN
+            </button>
+          )}
+          
+          {pretripCompleted && (
+            <button
+              onClick={resetPreTrip}
+              className="w-full bg-white bg-opacity-20 text-white py-3 px-4 rounded-lg font-bold hover:bg-opacity-30 transition-all"
+            >
+              ✅ PRE TRIP COMPLETADO
+            </button>
+          )}
+        </div>
+
         {/* Status Buttons */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <button
