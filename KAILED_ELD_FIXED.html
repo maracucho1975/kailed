@@ -711,10 +711,12 @@
 
         // Initialize app
         function initApp() {
+            console.log('Iniciando aplicación KAILED ELD...');
             setTimeout(() => {
+                console.log('Cambiando de splash a login...');
                 document.getElementById('splash').style.display = 'none';
                 document.getElementById('loginScreen').style.display = 'flex';
-            }, 3000);
+            }, 2000); // Reducido a 2 segundos para debug
         }
 
         // Login handler
