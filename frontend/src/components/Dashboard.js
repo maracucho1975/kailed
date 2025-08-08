@@ -261,8 +261,20 @@ const Dashboard = () => {
   };
 
   const updateStatus = async (newStatus) => {
+    // Check if trying to drive without Pre Trip
+    if (newStatus === 'driving' && !pretripCompleted) {
+      alert('❌ Debe completar Pre Trip Inspection antes de conducir');
+      return;
+    }
+
     try {
       setCurrentStatus(newStatus);
+      
+      // Reset pretrip when going off duty
+      if (newStatus === 'off_duty' && pretripCompleted) {
+        resetPreTrip();
+      }
+      
       // Here you would make API call to update status
       console.log('Status updated to:', newStatus);
     } catch (error) {
