@@ -533,6 +533,54 @@
             <button class="btn btn-inactive" onclick="setStatus('drive')">DRIVING</button>
             <button class="btn btn-inactive" onclick="setStatus('personal')">PERSONAL</button>
         </div>
+
+        <!-- Pre Trip Inspection Section -->
+        <div class="pretrip-section" id="pretripSection">
+            <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; font-weight: bold;">
+                🔧 Pre Trip Inspection
+            </h3>
+            <p style="margin: 0 0 15px 0; opacity: 0.9; font-size: 0.9rem;">
+                Inspección obligatoria de 15 min antes de conducir
+            </p>
+            
+            <div id="pretripTimer" class="pretrip-timer">
+                ⏱️ Tiempo restante: <span id="timerDisplay">15:00</span>
+            </div>
+            
+            <div id="pretripChecklist" class="checklist" style="display: none;">
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">🚗</span> Frenos y sistema de frenado
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">🛞</span> Neumáticos y presión
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">💡</span> Luces y señales
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">🪟</span> Espejos y parabrisas
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">🛢️</span> Fluidos (aceite, agua, combustible)
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">📋</span> Documentos y permisos
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">🔒</span> Cinturones y sistemas de seguridad
+                </div>
+                <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                    <span style="margin-right: 10px;">📦</span> Carga asegurada
+                </div>
+            </div>
+            
+            <button id="startPretripBtn" class="pretrip-btn" onclick="startPreTrip()">
+                🚀 INICIAR PRE TRIP
+            </button>
+            <button id="completePretripBtn" class="pretrip-btn" onclick="completePreTrip()" style="display: none;" disabled>
+                ✅ COMPLETAR INSPECCIÓN
+            </button>
+        </div>
         
         <div class="bottom-nav">
             <div class="nav-item nav-active">
