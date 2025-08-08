@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "413167954344",
+    "project_id": "kailed-33b45",
+    "storage_bucket": "kailed-33b45.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:413167954344:android:efd5346b6271e436dfd59d",
+        "android_client_info": {
+          "package_name": "com.kailed.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "413167954344-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AlzaSyAV-p7Hps.JWAWra9j0G8Run-alxcwlD6Y0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "413167954344-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
