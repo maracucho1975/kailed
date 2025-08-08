@@ -577,9 +577,6 @@ async def get_vehicle_live_data(driver_id: str, current_user = Depends(get_curre
         "timestamp": datetime.utcnow().isoformat()
     }
 
-# Include the router in the main app
-app.include_router(api_router)
-
 # FMCSA Compliance - Malfunction Management
 @api_router.get("/eld/malfunctions/{driver_id}")
 async def get_eld_malfunctions(driver_id: str, current_user = Depends(get_current_user)):
