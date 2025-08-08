@@ -669,6 +669,118 @@
             return `${h}h ${m.toString().padStart(2, '0')}m`;
         }
 
+        // Pre Trip Functions
+        function startPreTrip() {
+            if (pretripInProgress) return;
+            
+            pretripInProgress = true;
+            pretripTimeLeft = 900; // Reset to 15 minutes
+            
+            // Show timer and checklist
+            document.getElementById('pretripTimer').style.display = 'block';
+            document.getElementById('pretripChecklist').style.display = 'block';
+            document.getElementById('startPretripBtn').style.display = 'none';
+            document.getElementById('completePretripBtn').style.display = 'block';
+            
+            // Start timer
+            pretripTimer = setInterval(updatePretripTimer, 1000);
+            
+            // Set status to ON DUTY automatically
+            setStatus('on');
+            
+            // Android vibration
+            if (typeof KailedAndroid !== 'undefined') {
+                KailedAndroid.vibrate();
+                KailedAndroid.showToast('Pre Trip Inspection iniciado - 15 minutos');
+            }
+            
+            console.log('🔧 Pre Trip Inspection iniciado');
+        }
+        
+        function updatePretripTimer() {
+            if (pretripTimeLeft <= 0) {
+                clearInterval(pretripTimer);
+                enableCompleteButton();
+                return;
+            }
+            
+            pretripTimeLeft--;
+            const minutes = Math.floor(pretripTimeLeft / 60);
+            const seconds = pretripTimeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function enableCompleteButton() {
+            const checkedItems = document.querySelectorAll('.checklist-item.checked');
+            const totalItems = document.querySelectorAll('.checklist-item');
+            
+            // Enable if timer finished OR all items checked
+            if (pretripTimeLeft <= 0 || checkedItems.length === totalItems.length) {
+                document.getElementById('completePretripBtn').disabled = false;
+            }
+        }
+        
+        function toggleChecklistItem(item) {
+            item.classList.toggle('checked');
+            enableCompleteButton();
+            
+            // Android vibration for feedback
+            if (typeof KailedAndroid !== 'undefined') {
+                KailedAndroid.vibrate();
+            }
+        }
+        
+        function completePreTrip() {
+            if (!pretripInProgress) return;
+            
+            pretripInProgress = false;
+            pretripCompleted = true;
+            
+            // Clear timer
+            if (pretripTimer) {
+                clearInterval(pretripTimer);
+                pretripTimer = null;
+            }
+            
+            // Hide timer and checklist
+            document.getElementById('pretripTimer').style.display = 'none';
+            document.getElementById('pretripChecklist').style.display = 'none';
+            document.getElementById('completePretripBtn').style.display = 'none';
+            document.getElementById('startPretripBtn').style.display = 'block';
+            document.getElementById('startPretripBtn').textContent = '✅ PRE TRIP COMPLETADO';
+            document.getElementById('startPretripBtn').disabled = true;
+            
+            // Reset checklist
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                item.classList.remove('checked');
+            });
+            
+            // Log completion
+            const pretripLog = {
+                timestamp: new Date().toISOString(),
+                type: 'pretrip_completed',
+                duration_minutes: Math.ceil((900 - pretripTimeLeft) / 60),
+                driver_id: 'kailed-demo-001',
+                location: {
+                    lat: 40.7589 + Math.random() * 0.001,
+                    lng: -73.9851 + Math.random() * 0.001
+                }
+            };
+            
+            // Save to Android native
+            if (typeof KailedAndroid !== 'undefined') {
+                KailedAndroid.showToast('Pre Trip Inspection completado exitosamente');
+                KailedAndroid.logHosEntry(JSON.stringify(pretripLog));
+            }
+            
+            console.log('✅ Pre Trip Inspection completado:', pretripLog);
+            
+            // Add 15 minutes to on-duty time
+            hosData.onDutyToday += 0.25; // 15 minutes = 0.25 hours
+            updateHOSClocks();
+        }
+
         // Show splash, then dashboard
         setTimeout(() => {
             document.getElementById('splash').style.display = 'none';
