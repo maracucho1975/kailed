@@ -85,6 +85,21 @@ const Dashboard = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [malfunctions, setMalfunctions] = useState([]);
   const [complianceScore, setComplianceScore] = useState(100);
+  
+  // Pre Trip states
+  const [pretripInProgress, setPretripInProgress] = useState(false);
+  const [pretripCompleted, setPretripCompleted] = useState(false);
+  const [pretripTimeLeft, setPretripTimeLeft] = useState(900); // 15 minutes
+  const [pretripChecklist, setPretripChecklist] = useState([
+    { id: 1, text: '🚗 Frenos y sistema de frenado', checked: false },
+    { id: 2, text: '🛞 Neumáticos y presión', checked: false },
+    { id: 3, text: '💡 Luces y señales', checked: false },
+    { id: 4, text: '🪟 Espejos y parabrisas', checked: false },
+    { id: 5, text: '🛢️ Fluidos (aceite, agua, combustible)', checked: false },
+    { id: 6, text: '📋 Documentos y permisos', checked: false },
+    { id: 7, text: '🔒 Cinturones y sistemas de seguridad', checked: false },
+    { id: 8, text: '📦 Carga asegurada', checked: false }
+  ]);
 
   useEffect(() => {
     // Update time every minute
