@@ -11,7 +11,7 @@ from datetime import datetime
 import os
 
 class FirebaseIntegrationTester:
-    def __init__(self, base_url="https://982063b5-8ef4-4324-a4d0-a0fe8612cea3.preview.emergentagent.com"):
+    def __init__(self, base_url="https://3a750546-c25c-41a9-82f6-549fc31b4fb8.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.tests_run = 0
